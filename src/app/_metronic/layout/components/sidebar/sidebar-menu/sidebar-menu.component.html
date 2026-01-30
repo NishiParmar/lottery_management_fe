@@ -1,0 +1,80 @@
+<!--begin::Menu wrapper-->
+<div id="kt_app_sidebar_menu_scroll" class="scroll-y my-5 mx-3" data-kt-scroll="true" data-kt-scroll-activate="true" data-kt-scroll-height="auto" data-kt-scroll-dependencies="#kt_app_sidebar_logo, #kt_app_sidebar_footer" data-kt-scroll-wrappers="#kt_app_sidebar_menu" data-kt-scroll-offset="5px" data-kt-scroll-save-state="true">
+  <!--begin::Menu-->
+  <div class="menu menu-column menu-rounded menu-sub-indention fw-semibold fs-6" id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false">
+    <!-- menus -->
+    @for (menu of menus; track menu.name) {
+      <div class="menu-item">
+      @if((!menu.permission || (menu.permission | hasPermission)) && !menu.subMenu){
+        <a class="menu-link without-sub" routerLink={{menu.navigation}} routerLinkActive="active">
+          <span class="menu-icon">
+            <app-keenicon name={{menu.icon}} class="fs-2"></app-keenicon>
+          </span>
+          <span class="menu-title">{{menu.name}}</span> 
+        </a>
+      }
+      @if(menu.subMenu){
+        <li class="menu-item menu-accordion" data-kt-menu-trigger="click">
+        <a class="menu-link">
+          <span class="menu-icon">
+            <app-keenicon name={{menu.icon}} class="fs-2"></app-keenicon>
+          </span>
+          <span class="menu-title">{{menu.name}}</span>
+          <span class="menu-arrow"></span>
+        </a>
+        <div class="menu-sub menu-sub-accordion">
+          @for (sub of menu.subMenu; track sub.name) {
+          <li class="menu-item">
+            @if((!sub.permission || (sub.permission | hasPermission))){
+            <a class="menu-link" routerLink={{sub.navigation}} routerLinkActive="active">
+              <span class="menu-icon">
+                <app-keenicon name={{sub.icon}} class="fs-2"></app-keenicon>
+              </span>
+              <span class="menu-title">{{sub.name}}</span>
+            </a>
+          }
+          </li>
+        }
+        </div>
+      </li>
+       }
+    </div>
+    }
+    <!-- Collapsible Menu -->
+  <!-- <li class="menu-item menu-accordion" data-kt-menu-trigger="click">
+    <a class="menu-link">
+      <span class="menu-icon">
+        <span class="fs-2 ki-duotone ki-profile-user">
+          <span class="path1"></span>
+          <span class="path2"></span>
+          <span class="path3"></span>
+          <span class="path4"></span>
+        </span>
+      </span>
+      <span class="menu-title">Settings</span>
+      <span class="menu-arrow"></span>
+    </a>
+
+    Submenu
+    <div class="menu-sub menu-sub-accordion">
+      <li class="menu-item">
+        <a class="menu-link" routerLink="/settings/profile">
+          <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+          <span class="menu-title">Profile</span>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a class="menu-link" routerLink="/settings/security">
+          <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+          <span class="menu-title">Security</span>
+        </a>
+      </li>
+    </div>
+  </li> -->
+  </div>
+  <!--end::Menu-->
+</div>
+<!--end::Menu wrapper-->
+
+
+

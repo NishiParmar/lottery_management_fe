@@ -1,0 +1,29 @@
+:host {
+  width: 100%;
+}
+
+.h-100 {
+  height: 100%;
+}
+// ::ng-deep .ngx-charts-outer{
+//   width: 100% !important;
+// }
+// ::ng-deep .ngx-charts-outer svg{
+//   width: 100% !important;
+// }
+// .chart-container {
+//   width: 100%;
+//   height: 400px; /* Or whatever height you want */
+//   display: block;
+// }
+::ng-deep ngx-charts-legend .legend-labels{
+  min-width: 130px;
+}
+::ng-deep ngx-charts-legend .legend-label {
+  width: 100%;
+ 
+  white-space: normal; /* allow wrapping */
+  overflow: visible;
+  text-overflow: initial;
+  display: block;
+}

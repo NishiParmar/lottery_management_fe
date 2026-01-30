@@ -1,0 +1,382 @@
+$color_1: #fff;
+$background-color_1: #F5F5F5;
+$background-color_2: #00000029;
+
+/* You can add global styles to this file, and also import other style files */
+@import "./assets/sass/style.scss";
+// Replace above style with this css file to enable RTL styles
+// @import "./assets/css/style.rtl";
+@import './assets/sass/plugins.scss';
+// @import "./assets/css/style.rtl.css";
+@import "./assets/sass/style.angular.scss";
+
+// Keenicons - High quality and pixel perfect font icons available in 3 styles, duotone, outline and solid for Metronic elements
+@import "./assets/plugins/keenicons/duotone/style.css";
+@import "./assets/plugins/keenicons/outline/style.css";
+@import "./assets/plugins/keenicons/solid/style.css";
+@import 'node_modules/ngx-toastr/toastr.css';
+
+// Loader
+
+.spinner {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    border: 4.5px solid #0000;
+    border-radius: 50%;
+    border-color: #040707 #0000;
+    animation: spinner-splash 1.2s infinite linear;
+  }
+  
+  .spinner::before,
+  .spinner::after {
+    content: "";
+    grid-area: 1/1;
+    margin: 2.2px;
+    border: inherit;
+    border-radius: 50%;
+  }
+  
+  .spinner::before {
+    border-color: #a81e33 #0000;
+    animation: inherit;
+    animation-duration: 0.6s;
+    animation-direction: reverse;
+  }
+  
+  .spinner::after {
+    margin: 8.9px;
+  }
+  
+  @keyframes spinner-splash {
+    100% {
+       transform: rotate(1turn);
+    }
+  }
+
+  input{
+    &.form-control{
+      border-radius: 100px !important;
+    }
+  }
+  .btn-rounded{
+    border-radius: 100px !important;
+  }
+  
+  .auth-logo {
+    margin-bottom: 24px;
+    
+      img {
+    width: 100%;
+    max-width: 265px;
+  }
+  }
+  
+  .nav-user-profile {
+    cursor: pointer;
+    .u-avtar {
+      background: #a71d32;
+      height: 40px;
+      width: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 100px;
+      margin-right: 10px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      @media(max-width:767px){
+        margin-right: 0px;
+      }
+  }
+  }
+  .sidebar-main {
+    .menu {
+      .menu-item {
+        a {
+          &.menu-link {
+            padding: 0.65rem;
+            &.without-sub {
+              &.active {
+                background: var(--bs-gray-100);
+                .menu-title {
+                  color: var(--bs-primary) !important;
+                }
+              }
+            }
+            &:hover {
+              background: var(--bs-gray-100);
+              .menu-title {
+                color: var(--bs-primary) !important;
+              }
+              .menu-icon {
+                span {
+                  color: var(--bs-primary);
+                }
+              }
+              .menu-arrow:after{
+                background-color: var(--bs-primary) !important;
+              }
+            }
+            &.active {
+              .menu-icon {
+                span {
+                  color: var(--bs-primary);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  .menu-item {
+    a {
+      &.menu-link {
+        &.without-sub {
+          &.active {
+            background: var(--bs-gray-100);
+            .menu-title {
+              color: var(--bs-primary) !important;
+            }
+          }
+        }
+        &:hover {
+          background: var(--bs-gray-100);
+          .menu-title {
+            color: var(--bs-primary) !important;
+          }
+          .menu-icon {
+            span {
+              color: var(--bs-primary);
+            }
+          }
+        }
+        &.active {
+          .menu-icon {
+            span {
+              color: var(--bs-primary);
+            }
+          }
+        }
+        .menu-title {
+          color: #9A9CAE;
+        }
+      }
+    }
+  }
+    
+  .dashboard-statistic-wrapper {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: center;
+    width: 100%;
+    &.dashboard-statistic-2Col {
+      .dashboard-statistic {
+        flex: 1;
+        text-align: center;
+      }
+    }
+    .dashboard-statistic {
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  ::ng-deep .cdk-overlay-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  ::ng-deep .cdk-overlay-pane {
+    max-width: 90vw !important;  /* Prevents it from going too wide */
+    max-height: 90vh !important; /* Ensures it stays within view */
+  }
+  .icon-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+  .fv-row.inline-form-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    label {
+      min-width: 125px;
+  }
+}
+button{
+  &.btn{
+    border-radius: 100px !important;
+  }
+}
+td{
+  button{
+    &.btn{
+      border-radius:6px !important;
+    }
+  }
+}
+.form-control{
+  border-radius: 100px;
+  padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+.fv-row {
+  .input-wrapper {
+    width: 100%;
+    position: relative;
+    .fv-plugins-message-container {
+      position: absolute;
+      bottom: -22px;
+      font-size: 12px;  
+      .error-message{
+        color: #f8285a;
+        font-size: 12px;  
+      }
+    }
+    .form-check-custom{
+      &+.form-check-custom {
+        margin-top: 10px;
+    }
+    }
+  }
+}
+
+.auth-bg {
+  background: url('./assets/media/misc/bg-login.png');
+  background-size: cover;
+  background-position: top center;
+  background-repeat: no-repeat;
+}
+
+.custom-dialog-container {
+	text-align: center;
+}
+
+.custom-multi-select {
+  .form-control{
+    .ng-select-multiple {
+        border-radius: 18px;
+    }
+  }
+	.ng-dropdown-panel-items {
+		background: #fff;
+		padding: 4px 6px;
+		margin-top: 12px;
+		margin-bottom: 12px;
+		margin-left: -13px;
+		box-shadow: 0px 2px 12px 0px #f8285a52;
+		border-radius: 10px;
+		max-width: calc(100% + 5px);
+		.ng-option {
+			padding: 5px 10px;
+			transition: ease 0.5s;
+			border-radius: 4px;
+			margin: 4px 0px;
+			&:hover {
+				background: #f8285a1f;
+			}
+		}
+		.ng-option.ng-option-selected {
+			background: #a81e33;
+			color: $color_1;
+		}
+		&::-webkit-scrollbar {
+			width: 6px;
+			background-color: $background-color_1;
+		}
+		&::-webkit-scrollbar-thumb {
+			border-radius: 3px;
+			background-color: $background-color_2;
+		}
+	}
+	.ng-value.ng-star-inserted {
+		padding: 2px 6px;
+		background: #a81e33;
+		color: $color_1;
+		border-radius: 25px;
+		display: flex;
+		gap: 4px;
+		margin: 4px 8px 4px 0px;
+	}
+}
+[data-kt-app-sidebar-minimize=on][data-kt-app-sidebar-hoverable=true] .app-sidebar:not(:hover) span.menu-title {
+  opacity: 0;
+  transition: opacity 0.3s ease !important;
+}
+// .toast-top-right {
+//   z-index: 999999 !important;
+// }
+
+.input-radio-group{
+  display: inline-flex;
+   .form-check-custom {
+    margin: 0 !important;
+}
+}  
+.webcam-wrapper {
+  video{
+    width: 100% !important;
+    height: auto !important;
+    min-height: 300px;
+    margin-bottom: 16px;
+  }
+}
+select{
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2378829D' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: 95%;
+  background-size: 12px;
+}
+
+// html, body { height: 100%; }
+// body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+.cdk-overlay-container {
+  z-index: 1060 !important;
+}
+
+
+// Date Picker
+.form-date-picker {
+  width: 100% !important;
+  .mat-mdc-notch-piece {
+    width: 100%;
+    border: 0 !important;
+}
+// .mat-mdc-form-field-infix {
+//   min-height: 48px;
+//   padding-top: 12px !important;
+//   padding-bottom: 12px !important;
+// }
+}
+.form-date-picker .mat-mdc-form-field-infix {
+  width: 100% !important;
+  padding: 0 !important;
+  min-height: unset !important;
+}
+.form-date-picker .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--outlined {
+  border-radius: 100px;
+  background: #fff;
+  border: 1px solid #dbdfe9;
+  height: 40px;
+  padding-left: 0;
+}
+.form-date-picker.mat-form-field-invalid .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--outlined {
+  border-color: #ff000c !important;
+}
+.form-date-picker .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--outlined .mat-datepicker-input {
+  padding-left: 13px;
+  font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #4b5675;
+}
+.form-date-picker .mat-mdc-form-field-subscript-wrapper{
+  display: none;
+}

@@ -1,0 +1,24 @@
+:host {
+  width: 100%;
+}
+@media (min-width: 992px) {
+  :host .login-form {
+    width: 100%;
+    max-width: 450px;
+  }
+  :host .login-form .mat-form-field {
+    width: 100%;
+  }
+}
+
+.fv-plugins-message-container [role=alert] {
+  color: #f8285a;
+  font-size: 12px;
+}
+
+.input-wrapper .ki-duotone {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  cursor: pointer;
+}/*# sourceMappingURL=login.component.css.map */

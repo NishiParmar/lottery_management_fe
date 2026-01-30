@@ -1,0 +1,169 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+    <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+        <span class="svg-icon svg-icon-primary svg-icon-2x">
+            <app-keenicon name="abstract-25" class="fs-lg-2tx btn-color-dark"></app-keenicon>
+        </span>
+        Store Admin List
+    </h1>
+
+    @if( permissionList.STOREADMINADD | hasPermission){
+        <button type="button" class="btn btn-primary icon-btn"
+            (click)="LoadForm()">
+            <i class="ki-duotone ki-plus fs-2"></i> Add Store Admin
+        </button>
+    }
+
+</div>
+    @if(permissionList.STOREADMINVIEW | hasPermission){
+    <div class="card">
+        <div class="card-body">
+            <app-data-table [columnList]="storeTable" [tableData]="data" [type]="pageType"
+                (editRecord)="updateStoreDetail($event)" (deleteRecord)="removeStoreAdmin($event)"></app-data-table>
+        </div>
+    </div>
+    }
+
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            
+            <div class="modal-header py-5 bg-dark">
+                <h5 class="modal-title text-white" id="formModalLabel">{{isEdit ? 'Edit' : 'Add'}} Store Admin</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close" (click)="closeModal()"></button>
+            </div>
+            <form [formGroup]="storeForm" (ngSubmit)="submit()">
+                <div class="modal-body">
+                    <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll"
+                        data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}"
+                        data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+                        data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">First Name</label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="firstName"
+                                    [ngClass]="{'is-invalid':storeForm.controls['firstName'].hasError('required') && storeForm.get('firstName')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'Please enter first name.',
+                                    control: storeForm.controls['firstName']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Last Name</label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="lastName"
+                                    [ngClass]="{'is-invalid':storeForm.controls['lastName'].hasError('required') && storeForm.get('lastName')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'Please enter last name.',
+                                    control: storeForm.controls['lastName']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Email</label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="email" [attr.disabled]="isEdit ? true : null"
+                                    [ngClass]="{'is-invalid':storeForm.controls['email'].hasError('required') && storeForm.get('email')?.touched}" />
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter email.',
+                                        control: storeForm.controls['email']
+                                      }"></ng-container>
+                                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'email',
+                                        message: ' Please enter a valid email address (e.g., user@example.com)',
+                                        control: storeForm.controls['email']
+                                      }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Contact Number
+                            </label>
+                            <div class="input-wrapper required-input">
+                                <input type="text" class="form-control bg-transparent" formControlName="contactNo"
+                                    [ngClass]="{'is-invalid':storeForm.controls['contactNo'].invalid && storeForm.get('contactNo')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter contact Number',
+                                        control: storeForm.controls['contactNo']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'pattern',
+                                        message: 'Phone Number must be between 9 to 13 characters.',
+                                        control: storeForm.controls['contactNo']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+                        @if(!isEdit){
+                            <div class="fv-row inline-form-group mb-9">
+                                <label class="fw-semibold fs-6 mb-1">Password</label>
+                                <div class="input-wrapper password-input-wrapper">
+                                    <input type="password" class="form-control bg-transparent" formControlName="password"
+                                        [ngClass]="{'is-invalid':storeForm.controls['password'].hasError('required') && storeForm.get('password')?.touched}" />
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Password is required',
+                                            control: storeForm.controls['password']
+                                        }"></ng-container>
+                                        <ng-container class="invalid-msg-lg" [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'pattern',
+                                            message: 'Password must be 8-16 characters with at least one uppercase, one lowercase, one number, and one special character (@$!%*?&)',
+                                            control: storeForm.controls['password']
+                                        }"></ng-container>
+                                </div>
+                            </div>
+    
+                            <div class="fv-row inline-form-group mb-9">
+                                <label class="fw-semibold fs-6 mb-1">Confirm Password</label>
+                                <div class="input-wrapper password-input-wrapper">
+                                    <input type="password" class="form-control bg-transparent" formControlName="confirmPassword"
+                                        [ngClass]="{'is-invalid':storeForm.controls['confirmPassword'].hasError('required') && storeForm.get('confirmPassword')?.touched}" />
+                                    
+                                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'required',
+                                            message: 'Confirm password is required',
+                                            control: storeForm.controls['confirmPassword']
+                                        }"></ng-container>
+                                        <ng-container
+                                            *ngIf="storeForm.get('confirmPassword')?.errors?.['passwordMismatch'] && storeForm.get('confirmPassword')?.touched">
+                                        <div class="fv-plugins-message-container text-danger">
+                                            <span role="alert">
+                                                The password and confirm password fields must be identical.
+                                            </span>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn"
+                        data-bs-dismiss="modal" (click)="closeModal()">
+                        <i class="ki-duotone ki-cross fs-2">
+                            <span class="path1"></span>
+                            <span class="path2"></span>
+                          </i>
+                          Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary icon-btn" [disabled]="!isEdit &&  storeForm.invalid ">
+                        <i class="ki-duotone ki-check  fs-2"></i>
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert" class="error-message">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

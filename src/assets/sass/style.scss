@@ -1,0 +1,88 @@
+//
+// Theme style
+//
+
+// Initialize
+@import "init";
+
+// Components
+@import "./core/components/components";
+@import "components/components";
+
+// Layout
+@import "./core/layout/base/layout";
+@import "layout/layout";
+.dashboard-statistic-wrapper {
+	padding: 20px;
+	display: flex;
+	align-items: center;
+	gap: 30px;
+	justify-content: center;
+	width: 100%;
+	&.dashboard-statistic-2Col {
+		.dashboard-statistic {
+			flex: 1;
+			text-align: center;
+		}
+	}
+	.dashboard-statistic {
+		p {
+			margin: 0;
+		}
+	}
+}
+.dashboard-icon-card {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 20px;
+	justify-content: space-between;
+	h3 {
+		font-size: 28px;
+		margin: 0 0 12px 0;
+		@media(max-width:1366px){
+			font-size: 22px;
+		}
+		@media(max-width:991px){
+			font-size: 20px;
+		}
+	}
+	p {
+		font-size: 16px;
+		margin: 0 0 12px 0; 
+		min-height: 40px;
+   		 line-height: 20px;
+	}
+	 .di-card-icon {
+		max-width: 75px;
+		@media(max-width:991px){
+			max-width: 60px;
+		}
+		img {width: 100%;height: 100%;object-fit: contain;object-position: center;}
+	}
+	
+}
+
+.mb-9:has( .password-input-wrapper .ng-dirty) {margin-bottom: 60px !important;}
+
+.password-input-wrapper .ng-dirty~ .fv-plugins-message-container {
+    bottom: -50px !important;
+    font-size: 12px;
+    line-height: 16px;
+}
+.mb-9:has( .password-input-wrapper .ng-dirty.is-invalid),
+.mb-9:has( .password-input-wrapper .ng-dirty.ng-valid) {margin-bottom: 2.25rem !important;}
+
+.password-input-wrapper .ng-dirty.is-invalid~ .fv-plugins-message-container,.password-input-wrapper .ng-dirty.ng-valid~ .fv-plugins-message-container {
+    bottom: -22px !important;
+}
+.scanpack-wrapper button {
+    justify-content: center !important;
+}
+.card {
+	.card-body{
+		@media(max-width:767px){
+			padding: 16px !important;
+		}
+	}
+}

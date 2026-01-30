@@ -1,0 +1,453 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+  <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+    <span class="svg-icon svg-icon-primary svg-icon-2x">
+      <app-keenicon name="courier" class="fs-lg-2tx btn-color-dark"></app-keenicon>
+    </span>
+    Active Packs
+  </h1>
+  <div>
+    <div class="scanpack-wrapper d-flex align-items-center gap-3">
+      @if(permissions.ACTIVEPACKSSEARCH | hasPermission){
+      <h2 class="m-0">Scan Pack Barcode to Activate:</h2>
+      <div class="barcode-search-wrapper d-flex align-items-center gap-3 position-relative my-1 ml-auto max-content">
+        <input type="text" id="barcode" name="barcode" (ngModelChange)="validateBarcode($event)" [(ngModel)]="barcode"
+          class="form-control w-250px fs-7 ps-12" />
+        <button class="btn btn-primary d-flex align-items-center gap-2" (click)="onSearch()"><app-keenicon
+            name="scan-barcode" class="fs-2 text-white"></app-keenicon> Search</button>
+        <!-- [disabled]="!barcode || barcodePattern == null" -->
+        <div *ngIf="barcode && showError" class="barcode-error text-danger mt-2">
+          Invalid barcode format. Expected: {{barcodePatternPreview}}
+        </div>
+      </div>
+      }
+      @if(permissions.ACTIVEPACKSSCAN | hasPermission){
+      <div class="scan-ticket-btn-wrapper">
+        <button class="btn btn-primary d-flex align-items-center gap-2" (click)="opencameraPermissionModal()"><svg
+            width="20" height="20" fill="#fff" class="bi bi-camera" viewBox="0 0 16 16">
+            <path
+              d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z" />
+            <path
+              d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0" />
+          </svg> Scan
+          Ticket</button>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+@if(permissions.ACTIVEPACKSVIEW | hasPermission){
+<div class="card">
+  <div class="card-body">
+    <app-data-table [columnList]="packTable" [tableData]="data" [gameList]="gameList" [type]="pageType"
+      (editRecord)="updateActivePackDetail($event)" (deleteRecord)="removeActivePack($event)"
+      (activePack)="activePack($event)"></app-data-table>
+  </div>
+</div>
+}
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header py-5 bg-dark">
+        <h5 class="modal-title text-white" id="formModalLabel">Edit Active Packs</h5>
+        <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body">
+          <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll"
+            data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+            data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+            data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Game</label>
+              <div class="input-wrapper">
+                <select name="" id="" class="form-control bg-transparent" formControlName="game"
+                  [ngClass]="{'is-invalid':form.controls['game'].hasError('required') && form.get('game')?.touched}">
+                  <option *ngFor="let game of gameList" [value]="game.code">
+                    <span class="active-game">{{ game.name }}</span>
+                  </option>
+                </select>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please select game.',
+              control: form.controls['game']
+            }"></ng-container>
+              </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">
+                Pack Code
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="pack_code"
+                  [ngClass]="{'is-invalid':form.controls['pack_code'].hasError('required') && form.get('pack_code')?.touched}"
+                  [disabled]="form.value.status" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please enter pack code.',
+              control: form.controls['pack_code']
+            }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'pattern',
+              message: 'Pack code must be a number between 0 and 999999.',
+              control: form.controls['pack_code']
+            }"></ng-container>
+              </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">
+                Pack Scan Code
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="pack_scan_code"
+                  [ngClass]="{'is-invalid':form.controls['pack_scan_code'].hasError('required') && form.get('pack_scan_code')?.touched}"
+                  [disabled]="form.get('status')?.value" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please enter pack code.',
+              control: form.controls['pack_scan_code']
+            }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'pattern',
+              message: 'Pack scan code must be between 0 and 20 characters digits.',
+              control: form.controls['pack_scan_code']
+            }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">
+                Ticket Start No
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="ticket_start_no"
+                  [ngClass]="{'is-invalid':form.controls['ticket_start_no'].hasError('required') && form.get('ticket_start_no')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please enter pack code.',
+              control: form.controls['ticket_start_no']
+            }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'pattern',
+              message: 'Ticket start number must be between 0 and 8 character digits.',
+              control: form.controls['ticket_start_no']
+            }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">No of Tickets</label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="no_of_ticket"
+                  [ngClass]="{'is-invalid':form.controls['no_of_ticket'].hasError('required') && form.get('no_of_ticket')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please enter number of tickets.',
+              control: form.controls['no_of_ticket']  
+            }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'pattern',
+              message: 'Number of tickets must be between 0 and 5 character digits.',
+              control: form.controls['no_of_ticket']
+            }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Ticket Price
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="price"
+                  [ngClass]="{'is-invalid':form.controls['price'].hasError('required') && form.get('price')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'required',
+              message: 'Please enter price.',
+              control: form.controls['price']
+            }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+              validation: 'pattern',
+              message: 'Price must be between 0 and 5 digits.',
+              control: form.controls['price']
+            }"></ng-container>
+              </div>
+            </div>
+
+            <div class="row mb-9">
+              <div class="col-md-6">
+                <label class="fw-semibold fs-6 mb-1">Valid From
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="form-rounded-input form-date-picker">
+                    <input matInput [matDatepicker]="picker" formControlName="valid_from" class="form-control">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                  <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Please enter valid from date.',
+                    control: form.controls['valid_from']
+                  }"></ng-container>
+                <ng-template #formError let-validation="validation" let-message="message" let-control="control">
+                  <mat-error *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+                    {{ message }}
+                  </mat-error>
+                </ng-template>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="fw-semibold fs-6 mb-1">Valid Upto
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="form-rounded-input form-date-picker">
+                    <input matInput [matDatepicker]="uptoPicker" formControlName="valid_upto" class="form-control">
+                    <mat-datepicker-toggle matSuffix [for]="uptoPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #uptoPicker></mat-datepicker>
+                  </mat-form-field>
+                  <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Please enter valid upto date.',
+                    control: form.controls['valid_upto']
+                  }"></ng-container>
+                <ng-template #formError let-validation="validation" let-message="message" let-control="control">
+                  <mat-error *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+                    {{ message }}
+                  </mat-error>
+                </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Pack Description</label>
+              <textarea class="form-control bg-transparent" formControlName="description"></textarea>
+            </div>
+
+            <div>
+              <div class="form-check form-check-custom form-check-solid mb-9">
+                <input formControlName="is_use_for_vending_machine" class="form-check-input me-3" type="checkbox"
+                  id="kt_modal_update_email_notification_1" />
+                <label class="form-check-label" for="kt_modal_update_email_notification_1">
+                  <div class="text-gray-600">Use For Vending Machine
+                  </div>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn" data-bs-dismiss="modal">
+            <i class="ki-duotone ki-cross fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary icon-btn" [disabled]="!isEdit &&  form.invalid">
+            <i class="ki-duotone ki-check fs-2"></i>
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="activeFormModal" #activeFormModal tabindex="-1" aria-labelledby="activeFormModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header py-5 bg-dark">
+        <h5 class="modal-title text-white" id="activeFormModalLabel">Process Barcode Code
+        </h5>
+        <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form [formGroup]="activeForm" (ngSubmit)="submitForm()">
+        <div class="modal-body">
+          <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll"
+            data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+            data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+            data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+            <div class="row">
+              <div class="col-12">
+                <label class="fs-5 fw-bold text-gray-900 bg-light-danger w-100 p-3 mb-5" for="">Game code
+                  information</label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">Game code</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="game_code">
+                </div>
+              </div>
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">Game Name</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="game_name">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">Ticket Price</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="ticket_price">
+                </div>
+              </div>
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">No of Tickets</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="no_of_tickets">
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <label class="fs-5 fw-bold text-gray-900 bg-light-danger w-100 p-3 mb-5" for="">Pack code
+                  information</label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6  mb-9">
+                <label class="fw-semibold fs-6 mb-1">Pack Code</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="pack_code">
+                </div>
+              </div>
+              <div class="col-md-6  mb-9">
+                <label class="fw-semibold fs-6 mb-1">Ticket Start No</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="ticket_start_no">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">No of Ticket</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="no_of_ticket">
+                </div>
+              </div>
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">Ticket Price</label>
+                <div class="input-wrapper">
+                  <input type="text" class="form-control" formControlName="ticket_price">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-9">
+                <label class="fw-semibold fs-6 mb-1">Valid From
+                </label>
+                <div class="input-wrapper">
+                  <input type="date" class="form-control bg-transparent" formControlName="valid_from" />
+                </div>
+              </div>
+              <div class="col-md-6  mb-9">
+                <label class="fw-semibold fs-6 mb-1">Valid Upto
+                </label>
+                <div class="input-wrapper">
+                  <input type="date" class="form-control bg-transparent" formControlName="valid_upto" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-12">
+                <label class="fw-semibold fs-6 mb-1">Pack Description</label>
+                <textarea class="form-control bg-transparent" formControlName="description"></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn" data-bs-dismiss="modal">
+            <i class="ki-duotone ki-cross fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary icon-btn">
+            <i class="ki-duotone ki-check  fs-2"></i>
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+  <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+    <div class="fv-plugins-message-container">
+      <span role="alert" class="error-message">
+        {{ message }}
+      </span>
+    </div>
+  </ng-container>
+</ng-template>
+
+<div class="modal fade" id="cameraPermissionModal" #cameraPermissionModal tabindex="-1"
+  aria-labelledby="cameraPermissionModalLabel" aria-hidden="true" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header py-5 bg-dark">
+        <h5 class="modal-title text-white" id="formModalLabel">Scan using Camera
+        </h5>
+        <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="container">
+          <div *ngIf="cameraErrorMessage" class="alert alert-danger mt-2" role="alert">
+            {{ cameraErrorMessage }}
+          </div>
+          <!-- Only show scanner & dropdown if permission is granted -->
+          <div *ngIf="hasPermission; else requestPermission">
+            <!-- Scanner -->
+            <zxing-scanner [device]="selectedDevice" [formats]="allowedFormats" (scanSuccess)="onScanSuccess($event)">
+            </zxing-scanner>
+
+            <!-- Device selection -->
+            <div class="form-group mt-3 text-center" *ngIf="availableDevices.length > 0">
+              <label for="deviceSelect">Select Camera:</label>
+              <select id="deviceSelect" class="form-control w-auto d-inline-block ml-2" [(ngModel)]="selectedDeviceId"
+                (change)="onDeviceChange($event)">
+                <option *ngFor="let device of availableDevices" [value]="device.deviceId">
+                  {{ device.label || 'Camera ' + (availableDevices.indexOf(device) + 1) }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Template shown if permission is not yet granted -->
+          <ng-template #requestPermission>
+            <!-- Default icon shown before anything -->
+            <div class="text-center">
+              <div class="my-4">
+                <app-keenicon name="scan-barcode" class="fs-lg-7tx btn-color-dark"></app-keenicon>
+              </div>
+              <button class="btn btn-sm btn-light-success" (click)="askForPermission()">
+                Request Camera Permission</button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<swal #selectStoreSwal [swalOptions]="swalOptions" title="Store or Branch Selection Required"
+  text="Please select a store or branch to perform this action." icon="warning" [customClass]="{ 
+  popup: 'delete-modal', 
+  confirmButton: 'btn btn-primary', 
+  cancelButton: 'btn btn-light btn-outline border-gray-200' 
+}" [showCancelButton]="false" confirmButtonText="OK">
+</swal>

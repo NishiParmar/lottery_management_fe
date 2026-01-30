@@ -1,0 +1,265 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+  <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+    <span class="svg-icon svg-icon-primary svg-icon-2x">
+      <app-keenicon name="tablet" class="fs-2"></app-keenicon>
+    </span>
+    Game List
+  </h1>
+  @if(permissions.GAMEADD | hasPermission){
+  <button type="button" class="btn btn-primary icon-btn" (click)="LoadForm()">
+    <i class="ki-duotone ki-plus fs-2"></i> Add Game
+  </button>
+  }
+</div>
+
+@if(permissions.GAMEVIEW | hasPermission){
+<div class="card">
+  <div class="card-body">
+    <app-data-table [columnList]="gameListTable" [tableData]="data" 
+      [type]="pageType"
+      [paginationLength]="totalRecord"
+      (editRecord)="updateGameDetail($event)" 
+      (deleteRecord)="removeGame($event)" 
+      (actionOnTable)="tableAction($event)">
+    </app-data-table>
+  </div>
+</div>
+}
+
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header py-5 bg-dark">
+        <h5 class="modal-title text-white" id="formModalLabel">Add Game</h5>
+        <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="modal-body">
+          <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll"
+            data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+            data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+            data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Store</label>
+              <div class="input-wrapper">
+                <select class="form-control bg-transparent" formControlName="storeId" placeholder="select store"
+                  (change)="onStoreChange($event)">
+                  <option *ngFor="let store of storeList" [value]="store.id">
+                    <span class="active-store">{{ store.name }}</span>
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Branch</label>
+              <div class="input-wrapper">
+                <select class="form-control bg-transparent" formControlName="branchId" placeholder="select branch"
+                  (change)="onBranchChange($event)">
+                  <option value="" selected>Please select branch</option>
+                  <option *ngFor="let branch of branchList" [value]="branch.id">
+                    <span class="active-branch">{{ branch.name }}</span>
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Game Code</label>
+              <div class="input-wrapper">
+                <input type="number" class="form-control bg-transparent" formControlName="code"
+                  [ngClass]="{'is-invalid':form.controls['code'].hasError('required') && form.get('code')?.touched}"
+                  [attr.maxlength]="gameCodeLength" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'required',
+                  message: 'Please enter game code.',
+                  control: form.controls['code']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'pattern',
+                  message: 'Game code must be exactly ' + gameCodeLength + ' digits length.',
+                  control: form.controls['code']
+                }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">
+                Game Name
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="game_name"
+                  [ngClass]="{'is-invalid':form.controls['game_name'].hasError('required') && form.get('game_name')?.touched}"
+                  maxlength="199" minlength="3" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'required',
+                  message: 'Please enter game name.',
+                  control: form.controls['game_name']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'minlength',
+                  message: 'Please enter atleast 3 characters.',
+                  control: form.controls['game_name']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'maxlength',
+                  message: 'Please enter less than 199 characters.',
+                  control: form.controls['game_name']
+                }"></ng-container>
+              </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Reorder Level</label>
+              <div class="input-wrapper">
+                <input type="number" class="form-control bg-transparent" formControlName="reorder_level"
+                [ngClass]="{'is-invalid':form.controls['reorder_level'].hasError('required') && form.get('reorder_level')?.touched}"
+                min="0" max="999" />
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Please enter reorder Level.',
+                control: form.controls['reorder_level']
+              }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'min',
+                message: 'Please enter atleast 0.',
+                control: form.controls['reorder_level']
+              }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'max',
+                message: 'Please enter less than 999.',
+                control: form.controls['reorder_level']
+              }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Commission</label>
+              <div class="input-wrapper">
+                <input type="number" class="form-control bg-transparent" formControlName="commission" min="0" max="100"
+                [ngClass]="{'is-invalid':form.controls['commission'].hasError('required') && form.get('commission')?.touched}" />
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Please enter commission.',
+                control: form.controls['commission']
+              }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'min',
+                message: 'Commission should be greater than 0.',
+                control: form.controls['commission']
+            }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'max',
+                message: 'Commission should be less than 100.',
+                control: form.controls['commission']
+            }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Ticket Price
+              </label>
+              <div class="input-wrapper">
+                <input type="number" class="form-control bg-transparent" formControlName="price" min="0" max="99999"
+                  [ngClass]="{'is-invalid':form.controls['price'].hasError('required') && form.get('price')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'required',
+                  message: 'Please enter price.',
+                  control: form.controls['price']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'min',
+                  message: 'Price must be atleast 0.',
+                  control: form.controls['price']
+              }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'max',
+                  message: 'Price should be less than 99999.',
+                  control: form.controls['price']
+              }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">No of Tickets</label>
+              <div class="input-wrapper">
+                <input type="number" class="form-control bg-transparent" formControlName="no_of_ticket"
+                  [ngClass]="{'is-invalid':form.controls['no_of_ticket'].hasError('required') && form.get('no_of_ticket')?.touched}"
+                  min="0" max="99999" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'required',
+                  message: 'Please enter number of tickets.',
+                  control: form.controls['no_of_ticket']
+                }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'min',
+                  message: 'Price must be atleast 0.',
+                  control: form.controls['no_of_ticket']
+              }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'max',
+                  message: 'Price should be less than 99999.',
+                  control: form.controls['no_of_ticket']
+              }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Description</label>
+              <div class="input-wrapper">
+                <textarea class="form-control bg-transparent" formControlName="description" minlength="3" maxlength="399"
+                [ngClass]="{'is-invalid':form.controls['description'].hasError('required') && form.get('description')?.touched}"></textarea>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'required',
+                message: 'Please enter description.',
+                control: form.controls['description']
+              }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                  validation: 'minlength',
+                  message: 'Please enter atleast 3 characters.',
+                  control: form.controls['description']
+              }"></ng-container>
+              <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                validation: 'maxlength',
+                message: 'Please enter less than 399 characters',
+                control: form.controls['description']
+              }"></ng-container>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn" data-bs-dismiss="modal">
+            <i class="ki-duotone ki-cross fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary icon-btn" [disabled]="form.invalid">
+            <i class="ki-duotone ki-check  fs-2"></i>
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+  <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+    <div class="fv-plugins-message-container">
+      <span role="alert" class="error-message">
+        {{ message }}
+      </span>
+    </div>
+  </ng-container>
+</ng-template>
+<swal #selectStoreSwal [swalOptions]="swalOptions" title="Store Selection Required"
+  text="Please select a store. A branch cannot be created without assigning it to a specific store." icon="warning"
+  [customClass]="{ 
+  popup: 'delete-modal', 
+  confirmButton: 'btn btn-primary', 
+  cancelButton: 'btn btn-light btn-outline border-gray-200' 
+}" [showCancelButton]="false" confirmButtonText="OK">
+</swal>

@@ -1,0 +1,247 @@
+<div class="page-head d-flex align-items-center justify-content-between py-6">
+    <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+        <span class="fs-2 ki-solid ki-file-sheet">
+        </span>
+        Reports
+    </h1>
+
+</div>
+
+<div class="report-category">
+    <ul>
+        @if(permissions.DAILYSHIFTREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.DAILYSHIFT }"
+                (click)="callReport(reportType.DAILYSHIFT)">Daily Shift Report</button>
+            </li>
+        }
+        @if(permissions.SALESREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.SALESREPORT }"
+                (click)="callReport(reportType.SALESREPORT)">Sales Report</button>
+            </li>
+        }
+        @if(permissions.TICKETREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.TICKETREPORT }"
+                (click)="callReport(reportType.TICKETREPORT)">Ticket Report</button>
+            </li>
+        }
+        @if(permissions.SALESREPORTBYGAME | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.SALESREPORTBYGAME }"
+                (click)="callReport(reportType.SALESREPORTBYGAME)">Sales Report by Game</button>
+            </li>
+        }
+        @if(permissions.DETAILEDGAMESALESSUMMARY | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.DETAILEDGAMESALESSUMMERY }"
+                (click)="callReport(reportType.DETAILEDGAMESALESSUMMERY)">Detailed Game Sales Summery</button>
+            </li>
+        }
+        @if(permissions.CURRENTSTOCKBYGAME | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.CURRENTSTOCKBYGAME }"
+                (click)="callReport(reportType.CURRENTSTOCKBYGAME)">Current Stock by Game</button>
+            </li>
+        }
+        @if(permissions.SALESBYDAY | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.SALESBYDAY }"
+                (click)="callReport(reportType.SALESBYDAY)">Sales by Day</button>
+            </li>
+        }
+        @if(permissions.REORDERLEVELREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.REORDERLEVELREPORT }"
+                (click)="callReport(reportType.REORDERLEVELREPORT)">Reorder Level Report</button>
+            </li>
+        }
+        @if(permissions.COMMISSIONREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.COMMISSIONREPORT }"
+                (click)="callReport(reportType.COMMISSIONREPORT)">Commission Report</button>
+            </li>
+        }
+        @if(permissions.ACTIVATEDPACKSBYGAME | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.ACTIVATEDPACKSBYGAME }"
+                (click)="callReport(reportType.ACTIVATEDPACKSBYGAME)">Activated Packs by Game</button>
+            </li>
+        }
+        @if(permissions.BANKDEPOSITEREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.BANKDEPOSITEREPORT }"
+                (click)="callReport(reportType.BANKDEPOSITEREPORT)">Bank Deposite Report</button>
+            </li>
+        }
+        @if(permissions.RETURNTICKETREPORT | hasPermission){
+            <li>
+                <button [ngClass]="{ 'active': selectedReportType === reportType.RETURNTICKETREPORT }"
+                (click)="callReport(reportType.RETURNTICKETREPORT)">Return Ticket Report</button>
+            </li>
+        }
+    </ul>
+</div>
+
+<div>
+    <div>
+        <div class="report-select-form options d-flex align-items-end gap-3 position-relative my-1 ml-auto max-content">
+            @if(selectedReportType == reportType.CURRENTSTOCKBYGAME
+            || selectedReportType == reportType.REORDERLEVELREPORT
+            || selectedReportType == reportType.ACTIVATEDPACKSBYGAME
+            || selectedReportType == reportType.RETURNTICKETREPORT
+            || selectedReportType == reportType.TICKETREPORT
+            || selectedReportType == reportType.SALESREPORTBYGAME
+            || selectedReportType == reportType.SALESREPORT
+            || selectedReportType == reportType.SALESBYDAY
+            || selectedReportType == reportType.COMMISSIONREPORT
+            || selectedReportType == reportType.DETAILEDGAMESALESSUMMERY
+            || selectedReportType == reportType.BANKDEPOSITEREPORT
+            ){
+                @if(selectedReportType == reportType.ACTIVATEDPACKSBYGAME
+                || selectedReportType == reportType.RETURNTICKETREPORT
+                || selectedReportType == reportType.SALESREPORT
+                || selectedReportType == reportType.DETAILEDGAMESALESSUMMERY
+                || selectedReportType == reportType.SALESREPORTBYGAME
+                || selectedReportType == reportType.SALESBYDAY
+                || selectedReportType == reportType.BANKDEPOSITEREPORT
+                || selectedReportType == reportType.COMMISSIONREPORT
+                || selectedReportType == reportType.TICKETREPORT){
+                <select class="form-control bg-transparent w-200px " [(ngModel)]="selectedDateValue"
+                    (change)="onDateChange($event)" placeholder="select Date">
+                    <option value="">All Time</option>
+                    <option value={{dateRangeType.TODAY}}><span class="active-date">Today</span></option>
+                    <option value={{dateRangeType.YESTERDAY}}><span class="active-date">Yesterday</span></option>
+                    <option value={{dateRangeType.CURRENTWEEK}}><span class="active-date">Current Week</span></option>
+                    <option value={{dateRangeType.LASTWEEK}}><span class="active-date">Last Week</span></option>
+                    <option value={{dateRangeType.CURRENTMONTH}}><span class="active-date">Current Month</span></option>
+                    <option value={{dateRangeType.LASTMONTH}}><span class="active-date">Last Month</span></option>
+                    <option value={{dateRangeType.CURRENTQUARTER}}><span class="active-date">Current Quarter</span></option>
+                    <option value={{dateRangeType.LASTQUARTER}}><span class="active-date">Last Quarter</span></option>
+                    <option value={{dateRangeType.CURRENTYEAR}}><span class="active-date">Current Year</span></option>
+                    <option value={{dateRangeType.LASTYEAR}}><span class="active-date">Last Year</span></option>
+                    <option value={{dateRangeType.CUSTOMDATE}}><span class="active-date">Custom Date</span></option>
+                </select>
+                }
+
+                @if(selectedDateValue == dateRangeType.CUSTOMDATE){
+                <input type="date" class="form-control my-2" [(ngModel)]="startDate" name="customStartDate" id="">
+                To
+                <input type="date" class="form-control my-2" [(ngModel)]="endDate" name="customEndDate" id="">
+                }
+
+                @if(selectedReportType != reportType.SALESREPORT && selectedReportType != reportType.SALESBYDAY && selectedReportType != reportType.BANKDEPOSITEREPORT){
+                <select class="form-control bg-transparent w-200px" [(ngModel)]="selectedGameId"
+                    (change)="onGameChange($event)" placeholder="select game">
+                    <option value="">All Game</option>
+                    <option *ngFor="let game of gameList; trackBy: trackByGameId" [value]="game.id">
+                        {{ game.value }}
+                    </option>
+                </select>
+                }
+            }
+            @if(selectedReportType == reportType.DAILYSHIFT
+            || selectedReportType == reportType.SALESREPORT
+            || selectedReportType == reportType.COMMISSIONREPORT
+            || selectedReportType == reportType.SALESBYDAY
+            || selectedReportType == reportType.DETAILEDGAMESALESSUMMERY
+            || selectedReportType == reportType.SALESREPORTBYGAME ){
+            
+           <div class="input-wrapper position-relative">
+            <label *ngIf="selectedReportType == reportType.DAILYSHIFT">Batch</label>
+            <!-- [selected]="selectedReportType === '%20'"  -->
+            <select class="form-control bg-transparent w-200px pe-10" [(ngModel)]="selectedBatch"
+            (change)="onBatchChange($event, false)" placeholder="select Batch">
+                <option value="" *ngIf="BatchList.length === 0">Please Select Batch</option>
+                <option value="%20"
+                    [disabled]="selectedReportType === reportType.DAILYSHIFT || BatchList.length === 0">All Batch
+                </option>
+                <option *ngFor="let batch of BatchList; trackBy: trackByBatchValue" [value]="batch.value">
+                    {{ batch.value }}
+                </option>
+            </select>
+            <label class="no-batch-available" for="" *ngIf="BatchList.length === 0 && selectedReportType != ''">No Batch
+                Available</label>
+           </div>
+            }
+            <button class="btn btn-primary" (click)="onSubmit()" *ngIf="selectedReportType != ''"
+            [disabled]="BatchList.length === 0 && (selectedReportType == reportType.SALESREPORT || selectedReportType == reportType.SALESREPORTBYGAME || selectedReportType == reportType.DETAILEDGAMESALESSUMMERY ||selectedReportType == reportType.SALESBYDAY || selectedReportType == reportType.COMMISSIONREPORT)">Search</button>
+        </div>
+    </div>
+
+</div>
+
+
+<div>
+    <div>
+        <div class="text-end mb-2"  *ngIf="selectedReportType != ''">
+            <button (click)="onExport()" class="me-3 text-primary export-report-btn"><i class="fa fa-download text-primary"
+                    aria-hidden="true"></i> Export</button>
+            <button (click)="printDiv()" class="text-primary print-report-btn"><i class="fa fa-print text-primary"
+                    aria-hidden="true"></i> Print</button>
+        </div>
+    </div>
+
+    <div class="card" *ngIf="selectedReportType != ''">
+        <div class="card-body p-6" id="printSection">
+
+            @if(selectedReportType == reportType.DAILYSHIFT){
+            <div class="report-info-head" *ngIf="userDetail != ''">
+                <h3 class="text-center text-md-end">Daily Shift Report</h3>
+                <div class="d-flex flex-row justify-content-between align-items-end flex-wrap">
+                    <div>
+                        <p><strong>Batch No: </strong>{{selectedBatch}}</p>
+                        <p><strong>Employee Name: </strong>{{userDetail.firstName}} {{userDetail.lastName}}</p>
+                        <p *ngIf="userDetail?.PhoneNumber">
+                            <strong>Contact No.:</strong> {{ userDetail.PhoneNumber }}
+                        </p>
+                        <p><strong>Email: </strong>{{userDetail.email}}</p>
+                    </div>
+                    <div>
+                        <p><strong>Store Name:</strong> {{storeDetail.name}}</p>
+                        <p><strong>Store Location:</strong> {{storeDetail.address}} </p>
+                    </div>
+                </div>
+            </div>
+            }
+
+            <app-report-table [tableData]="data" [columnList]="tableHeader"
+                [type]="selectedReportType"></app-report-table>
+
+            @if(selectedReportType == reportType.DAILYSHIFT || selectedReportType == reportType.SALESBYDAY){
+
+            <div class="report-info-bottom d-flex  justify-content-end align-items-end mt-4"
+                *ngIf="dailyCloseOutDetail != ''">
+                <div class="report-info-text">
+                    <p>{{dailyCloseOutDetail.instantSale}} <strong>Instant Sale </strong></p>
+                    <p>{{dailyCloseOutDetail.instantPaidout}} <strong>Instant Paidout </strong></p>
+                    <p>{{dailyCloseOutDetail.instantTotal}} <strong>Instant Total </strong></p>
+                </div>
+                <div class="report-info-text">
+                    <p>{{dailyCloseOutDetail.onlineSale}} <strong>Online Sale </strong></p>
+                    <p>{{dailyCloseOutDetail.onlinePaidout}} <strong>Online Paidout </strong></p>
+                    <p>{{dailyCloseOutDetail.onlineCancel}} <strong>Online Cancel </strong></p>
+                    <p>{{dailyCloseOutDetail.onlineTotal}}<strong>Online Total </strong></p>
+                </div>
+                <div class="report-info-text">
+                    <p>{{dailyCloseOutDetail.cashBorrowed}} <strong>Cash Borrowed </strong></p>
+                    <p class="final-total-p">{{dailyCloseOutDetail.finalTotal}} <strong>Final Total </strong></p>
+                </div>
+
+            </div>
+            }
+            @if(selectedReportType == reportType.SALESREPORT){
+            <p class="m-0 text-primary"><b>Note:</b> Cash in Register = Scratch off Amount + Net Online Sales - Instant Cash out to Winners</p>
+            }
+        </div>
+    </div>
+</div>
+<swal #selectStoreSwal [swalOptions]="swalOptions" title="Store Selection Required"
+    text="Please select a store. A branch cannot be created without assigning it to a specific store." icon="warning"
+    [customClass]="{ 
+  popup: 'delete-modal', 
+  confirmButton: 'btn btn-primary', 
+  cancelButton: 'btn btn-light btn-outline border-gray-200' 
+}" [showCancelButton]="false" confirmButtonText="OK">
+</swal>

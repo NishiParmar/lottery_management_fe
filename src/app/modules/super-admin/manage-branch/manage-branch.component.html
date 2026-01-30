@@ -1,0 +1,429 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+    <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+        <span class="svg-icon svg-icon-primary svg-icon-2x">
+            <app-keenicon name="shop" class="fs-lg-2tx btn-color-dark"></app-keenicon>
+        </span>
+        Branch List
+    </h1>
+    
+    @if(permissionList.BRANCHADD | hasPermission){
+        <button type="button" class="btn btn-primary icon-btn" (click)="LoadForm()">
+            <i class="ki-duotone ki-plus fs-2"></i> Add Branch
+        </button>
+    }
+</div>
+
+@if((permissionList.BRANCHVIEW | hasPermission)){
+<div class="card">
+    <div class="card-body">
+        <app-data-table [columnList]="branchTable" [tableData]="data" [type]="pageType"
+        (editRecord)="updateBranchDetail($event)" (deleteRecord)="removeBranch($event)"></app-data-table>
+    </div>
+</div>
+}
+
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog  mw-550px">
+        <div class="modal-content">
+            <div class="modal-header py-5 bg-dark">
+                <h5 class="modal-title text-white" id="formModalLabel"> {{ isEdit ? 'Edit' : 'Add' }} Branch</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form [formGroup]="branchForm" (ngSubmit)="submit()">
+                <div class="modal-body">
+                    <div class="d-flex flex-column scroll-y me-n7 pe-7  mw-550px form-row-sm" id="kt_modal_update_customer_scroll"
+                    data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}"
+                    data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+                    data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+                    
+                    <div class="fv-row inline-form-group mb-9">
+                        <label class="fw-semibold fs-6 mb-1">Store</label>
+                        <div class="input-wrapper">
+                            <select class="form-control bg-transparent" formControlName="storeId"
+                            placeholder="select store">
+                                <option *ngFor="let store of storeList" [value]="store.id">
+                                    <span class="active-store">{{ store.name }}</span>
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                
+                <div class="fv-row inline-form-group mb-9">
+                    <label class="fw-semibold fs-6 mb-1">Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" class="form-control bg-transparent" formControlName="name"
+                        [ngClass]="{'is-invalid':branchForm.controls['name'].hasError('required') && branchForm.get('name')?.touched}" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Please enter name.',
+                            control: branchForm.controls['name']
+                        }"></ng-container>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'minlength',
+                            message: 'Name should have at least 3 characters.',
+                            control: branchForm.controls['name']
+                        }"></ng-container>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'maxlength',
+                            message: 'Name should have maximum 150 characters.',
+                            control: branchForm.controls['name']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="fv-row inline-form-group mb-9">
+                    <label class="fw-semibold fs-6 mb-1">
+                        Address
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" class="form-control bg-transparent" formControlName="address"
+                        [ngClass]="{'is-invalid':branchForm.controls['address'].hasError('required') && branchForm.get('address')?.touched}" />
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Please enter address.',
+                            control: branchForm.controls['address']
+                        }"></ng-container>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'minlength',
+                            message: 'Address should have at least 3 characters.',
+                            control: branchForm.controls['address']
+                        }"></ng-container>
+                        <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'maxlength',
+                            message: 'Address should have maximum 150 characters.',
+                            control: branchForm.controls['address']
+                        }"></ng-container>
+                    </div>
+                </div>
+                <div class="fv-row inline-form-group mb-9">
+                    <label class="fw-semibold fs-6 mb-1">Select State</label>
+                    <div class="input-wrapper">
+                        <select class="form-control bg-transparent" formControlName="state"
+                        [ngClass]="{'is-invalid': branchForm.controls['state'].invalid && branchForm.get('state')?.touched}">
+                        <option *ngFor="let state of stateList" [value]="state">
+                            {{ state | titlecase }}
+                        </option>
+                    </select>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please select state.',
+                        control: branchForm.controls['state']
+                    }"></ng-container>
+                </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">City
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" class="form-control bg-transparent" formControlName="city"
+                    [ngClass]="{'is-invalid':branchForm.controls['city'].invalid && branchForm.get('city')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter city.',
+                        control: branchForm.controls['city']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'minlength',
+                        message: 'City should have at least 3 characters.',
+                        control: branchForm.controls['city']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'maxlength',
+                        message: 'City should have maximum 100 characters.',
+                        control: branchForm.controls['city']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Zipcode
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" class="form-control bg-transparent" formControlName="zip" 
+                    [ngClass]="{'is-invalid':branchForm.controls['zip'].invalid && branchForm.get('zip')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter Zip code',
+                        control: branchForm.controls['zip']
+                    }"></ng-container>
+                     <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'pattern',
+                        message: 'Please enter a valid USA ZIP code (e.g., 12345 or 12345-6789).',
+                        control: branchForm.controls['zip']
+                    }"></ng-container>                   
+                </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Contact No
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" class="form-control bg-transparent" formControlName="contactNo"
+                    [ngClass]="{'is-invalid':branchForm.controls['contactNo'].invalid && branchForm.get('contactNo')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter contact number.',
+                        control: branchForm.controls['contactNo']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'pattern',
+                        message: 'Contact Number must be between 9 to 13 characters.',
+                        control: branchForm.controls['contactNo']
+                    }"></ng-container>
+                </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Box
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" class="form-control bg-transparent" formControlName="box" min="1"
+                    [ngClass]="{'is-invalid':branchForm.controls['box'].invalid && branchForm.get('box')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter box.',
+                        control: branchForm.controls['box']
+                    }"></ng-container>
+                    
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Box should be greater than 1.',
+                        control: branchForm.controls['box']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Box should be less than 19.',
+                        control: branchForm.controls['box']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Scan Order
+                </label>
+                <div class="input-wrapper input-radio-wrapper">
+                    <div class="input-radio-group">
+                    <div class="form-check form-check-custom form-check-solid">
+                        <input class="form-check-input" formControlName="scanOrder" name="scanOrder"
+                        type="radio" value="0" id="asc" />
+                        <label class="form-check-label" for="asc">
+                            Ascending
+                        </label>
+                    </div>
+                    <div class="form-check form-check-custom form-check-solid">
+                        <input class="form-check-input" formControlName="scanOrder" name="scanOrder"
+                        type="radio" value="1" id="desc" />
+                        <label class="form-check-label" for="desc">
+                            Descending
+                        </label>
+                    </div>
+                    </div>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please select Scan order.',
+                        control: branchForm.controls['scanOrder']
+                    }"></ng-container>
+                </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Game Code Length
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" class="form-control bg-transparent" formControlName="gameCodeLength" min="3" max="19"
+                    [ngClass]="{'is-invalid':branchForm.controls['gameCodeLength'].invalid && branchForm.get('gameCodeLength')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter Game Code.',
+                        control: branchForm.controls['gameCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Game code length should be greater than 3.',
+                        control: branchForm.controls['gameCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Game code length should be less than or equal to 19.',
+                        control: branchForm.controls['gameCodeLength']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Pack Code Length
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" class="form-control bg-transparent" formControlName="packCodeLength" min="3" max="19"
+                    [ngClass]="{'is-invalid':branchForm.controls['packCodeLength'].invalid && branchForm.get('packCodeLength')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter pack Code.',
+                        control: branchForm.controls['packCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Pack code length should be greater than 3.',
+                        control: branchForm.controls['packCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Pack code length should be less than or equal to 19.',
+                        control: branchForm.controls['packCodeLength']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Ticket Code Length
+                </label>
+                <div class="input-wrapper ">
+                    <input type="number" class="form-control bg-transparent"
+                    formControlName="ticketCodeLength" min="3" max="19"
+                    [ngClass]="{'is-invalid':branchForm.controls['ticketCodeLength'].invalid && branchForm.get('ticketCodeLength')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter ticket code.',
+                        control: branchForm.controls['ticketCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Ticket code length should be greater than 3.',
+                        control: branchForm.controls['ticketCodeLength']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Ticket code length should be less than or equal to 19.',
+                        control: branchForm.controls['ticketCodeLength']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Online Commission
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" class="form-control bg-transparent"
+                    formControlName="onlineCommission" min="0" max="100"
+                [ngClass]="{'is-invalid':branchForm.controls['onlineCommission'].invalid && branchForm.get('onlineCommission')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: ' Please enter online commission.',
+                        control: branchForm.controls['onlineCommission']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Online commission should be greater than 0.',
+                        control: branchForm.controls['onlineCommission']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Online commission should be less than 100.',
+                        control: branchForm.controls['onlineCommission']
+                    }"></ng-container>
+                </div>
+            </div>
+            
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Instant commission
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" class="form-control bg-transparent" min="0" max="100"
+                    formControlName="instantCommission"
+                    [ngClass]="{'is-invalid':branchForm.controls['instantCommission'].invalid && branchForm.get('instantCommission')?.touched}" />
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter instant commission.',
+                        control: branchForm.controls['instantCommission']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'min',
+                        message: 'Instant commission should be greater than 0.',
+                        control: branchForm.controls['instantCommission']
+                    }"></ng-container>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'max',
+                        message: 'Instant commission should be less than 100.',
+                        control: branchForm.controls['instantCommission']
+                    }"></ng-container>
+                </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Validity</label>
+                <div class="input-wrapper">
+                    <mat-form-field appearance="outline" class="form-rounded-input form-date-picker">
+                        <!-- <mat-label>Validity</mat-label> -->
+                        <input matInput [matDatepicker]="picker" formControlName="validity" [min]="minDate" class="form-control">
+                            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                            <mat-datepicker #picker></mat-datepicker>
+                       
+                    </mat-form-field>
+                    <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter validity.',
+                        control: branchForm.controls['validity']
+                    }"></ng-container>
+                    <ng-template #formError let-validation="validation" let-message="message"
+                        let-control="control">
+                        <mat-error *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+                            {{ message }}
+                        </mat-error>
+                    </ng-template>
+                </div>
+               
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+                <label class="fw-semibold fs-6 mb-1">Branch Admins</label>
+                <div class="input-wrapper custom-multi-select">
+                    <ng-select [items]="branchAdminList" bindLabel="firstName" bindValue="id"
+                    [multiple]="true" class="form-control bg-transparent" formControlName="branchAdminId"
+                    [ngClass]="{'is-invalid': branchForm.controls['branchAdminId'].invalid && branchForm.get('branchAdminId')?.touched}">
+                </ng-select>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                    validation: 'required',
+                    message: 'Please select at least one branch admin',
+                    control: branchForm.controls['branchAdminId']
+                }">
+            </ng-container>
+        </div>
+    </div>
+</div>
+</div>
+<div class="modal-footer justify-content-center">
+    <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn"
+    data-bs-dismiss="modal">
+    <i class="ki-duotone ki-cross fs-2">
+        <span class="path1"></span>
+        <span class="path2"></span>
+      </i>
+      Cancel
+</button>
+<button type="submit" class="btn btn-primary icon-btn" [disabled]="!isEdit && branchForm.invalid">
+    <i class="ki-duotone ki-check  fs-2"></i>
+    Save
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert" class="error-message">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>
+
+<swal 
+  #selectStoreSwal 
+  [swalOptions]="swalOptions" 
+  title="Store Selection Required" 
+  text="Please select a store. A branch cannot be created without assigning it to a specific store." 
+  icon="warning"
+  [customClass]="{ 
+    popup: 'delete-modal', 
+    confirmButton: 'btn btn-primary', 
+    cancelButton: 'btn btn-light btn-outline border-gray-200' 
+  }"
+  [showCancelButton]="false"
+  confirmButtonText="OK">
+</swal>

@@ -1,0 +1,126 @@
+
+.page-head{
+	flex-wrap: wrap;
+    gap: 10px;
+}
+.scanpack-wrapper {
+    margin-left: auto;
+    @media(max-width:768px){
+        flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    }
+    h2 {
+       @media(max-width:1366px){
+        font-size: 18px;
+        @media(max-width:768px){
+            width: 100%;
+        }
+       }
+    }
+    & > div {
+        @media(max-width:575px){
+            flex: 0 0 100%;
+        }
+	}
+	.barcode-search-wrapper {
+        @media(max-width:575px){
+            flex-wrap: wrap;
+        }
+		& > * {
+            @media(max-width:575px){
+                width: 100%;
+                min-width: 100%;
+            }
+		}
+	}
+    .scan-ticket-btn-wrapper{
+        button {
+            white-space: nowrap;
+            @media(max-width:575px){
+                width: 100%;
+                min-width: 100%;
+            }
+        }
+    }
+}
+    
+.batch-select-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-top: 1px solid #f1f1f4;
+    flex-wrap: wrap;
+    gap: 10px;
+    .input-wrapper {
+        @media(max-width:460px){
+            width: 100%;
+        }
+        .form-control{
+            @media(max-width:460px){
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    }
+}
+.generate_report {
+    form {
+        margin: 12px 0 0 0;
+      
+        .fv-row{
+            max-width: 430px;
+            @media(max-width:460px){
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+        hr {
+            margin: 0 0 2.25rem 0;
+        }
+    }
+}
+.barcode-search-wrapper{
+    position: relative;
+    .barcode-error {
+        position: absolute;
+        bottom: -20px;
+        white-space: nowrap;
+        @media(max-width:360px){
+            bottom: -30px;
+            line-height: 1.2;
+           }
+    }
+    
+}
+.barcode-search-wrapper:has( .barcode-error) {
+   @media(max-width:575px){
+    margin-bottom: 20px !important;
+   }
+   @media(max-width:360px){
+    margin-bottom: 26px !important;
+   }
+}
+
+
+
+@media(max-width:550px){
+    .active-packs-modal form .fv-row.inline-form-group {
+        flex-wrap: wrap;
+        gap: 0;
+    }
+    
+    .active-packs-modal .fv-row .input-wrapper:has( .fv-plugins-message-container) {
+        margin-bottom: 10px;
+    }
+    
+    .active-packs-modal .fv-row .input-wrapper .fv-plugins-message-container {
+        bottom: -34px;
+    }
+}
+
+
+
+
+

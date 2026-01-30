@@ -1,0 +1,39 @@
+<!-- Dashboard -->
+<!-- <div class="menu-item me-lg-1">
+  <a class="menu-link py-3" routerLinkActive="active menu-here" routerLink="/dashboard">
+    <span class="menu-title" translate="MENU.DASHBOARD"></span>
+  </a>
+</div> -->
+
+<!-- Store List  -->
+<!-- <div class="d-flex align-items-center header-menu-select-list">
+  <form [formGroup]="form" class="d-flex align-items-center gap-2">
+    <div class="fv-row inline-form-group">
+      <div class="input-wrapper"> 
+          <label class="fw-semibold fs-8">Store</label>
+          <select class="form-control bg-transparent min-w-250px max-w-250px" formControlName="storeId" 
+          placeholder="select store" (change)="onStoreChange($event)">
+            @if(role.SUPERADMIN | hasRole ){<option value="%20">ALL</option>}
+            <option *ngFor="let store of storeList" [value]="store.id">
+                <span class="active-store">{{ store.name }}</span>
+            </option>
+        </select>
+      </div>
+    </div>
+
+    @if((isBranch && !role.SUPERADMIN) || role.SUPERADMIN || role.STOREADMIN){
+      <div class="fv-row inline-form-group">
+        <div class="input-wrapper"> 
+          <label class="fw-semibold fs-8">Branch</label>
+            <select class="form-control bg-transparent min-w-250px max-w-250px" formControlName="branchId" placeholder="select branch" (change)="onBranchChange($event)">
+              <option value='' selected>Please select branch</option>
+              @if(role.SUPERADMIN | hasRole ){<option value="%20">ALL</option>}
+              <option *ngFor="let branch of branchList" [value]="branch.id">
+                  {{ branch.name }}
+              </option>
+          </select>
+        </div>
+    </div>
+  }
+  </form>
+</div> -->

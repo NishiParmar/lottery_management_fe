@@ -1,0 +1,396 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+    <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+        <span class="svg-icon svg-icon-primary svg-icon-2x">
+            <app-keenicon name="shop" class="fs-lg-2tx btn-color-dark"></app-keenicon>
+        </span>
+        Store List
+    </h1>
+
+    @if(permissionList.STOREADD | hasPermission){
+    <button type="button" class="btn btn-primary icon-btn" (click)="LoadForm()">
+        <i class="ki-duotone ki-plus fs-2"></i> Add Store
+    </button>
+    }
+</div>
+
+@if(permissionList.STOREVIEW | hasPermission){
+<div class="card">
+    <div class="card-body">
+        <app-data-table [columnList]="storeTable" [tableData]="data" [type]="pageType"
+            (editRecord)="updateStoreDetail($event)" (deleteRecord)="removeStore($event)"></app-data-table>
+    </div>
+</div>
+}
+
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog mw-550px">
+        <div class="modal-content">
+            <div class="modal-header py-5 bg-dark">
+                <h5 class="modal-title text-white" id="formModalLabel"> {{ isEdit ? 'Edit' : 'Add' }} Store</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form [formGroup]="storeForm" (ngSubmit)="submit()">
+                <div class="modal-body">
+                    <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-550px form-row-sm"
+                        id="kt_modal_update_customer_scroll" data-kt-scroll="true"
+                        data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+                        data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+                        data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Name</label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="name"
+                                    [ngClass]="{'is-invalid':storeForm.controls['name'].hasError('required') && storeForm.get('name')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'Please enter name.',
+                                    control: storeForm.controls['name']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">
+                                Address
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="address"
+                                    [ngClass]="{'is-invalid':storeForm.controls['address'].hasError('required') && storeForm.get('address')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'Please enter address.',
+                                    control: storeForm.controls['address']
+                                }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'minlength',
+                                    message: 'Address should have at least 3 characters.',
+                                    control: storeForm.controls['address']
+                                }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'maxlength',
+                                    message: 'Address should have maximum 150 characters.',
+                                    control: storeForm.controls['address']
+                                }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Select State</label>
+                            <div class="input-wrapper">
+                                <select class="form-control bg-transparent" formControlName="state"
+                                    [ngClass]="{'is-invalid': storeForm.controls['state'].invalid && storeForm.get('state')?.touched}">
+                                    <option *ngFor="let state of stateList" [value]="state">
+                                        {{ state | titlecase }}
+                                    </option>
+                                </select>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Please select state.',
+                            control: storeForm.controls['state']
+                            }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">City
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="city"
+                                    [ngClass]="{'is-invalid':storeForm.controls['city'].invalid && storeForm.get('city')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter city.',
+                                        control: storeForm.controls['city']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'minlength',
+                                        message: 'City should have at least 3 characters.',
+                                        control: storeForm.controls['city']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'maxlength',
+                                        message: 'City should have maximum 100 characters.',
+                                        control: storeForm.controls['city']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Zipcode
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="zip"
+                                    [ngClass]="{'is-invalid':storeForm.controls['zip'].invalid && storeForm.get('zip')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter Zip code',
+                                        control: storeForm.controls['zip']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'pattern',
+                                        message: 'Please enter a valid USA ZIP code (e.g., 12345 or 12345-6789).',
+                                        control: storeForm.controls['zip']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Contact No
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control bg-transparent" formControlName="contactNo"
+                                    [ngClass]="{'is-invalid':storeForm.controls['contactNo'].invalid && storeForm.get('contactNo')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter contact number.',
+                                        control: storeForm.controls['contactNo']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'pattern',
+                                        message: 'Contact Number must be between 9 to 13 characters.',
+                                        control: storeForm.controls['contactNo']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Box
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent" formControlName="box" [min]="1"
+                                    [ngClass]="{'is-invalid':storeForm.controls['box'].invalid && storeForm.get('box')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter box.',
+                                        control: storeForm.controls['box']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'min',
+                                    message: 'Box should be greater than 1.',
+                                    control: storeForm.controls['box']
+                                }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'max',
+                                    message: 'Box should be less than 19.',
+                                    control: storeForm.controls['box']
+                                }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Scan Order
+                            </label>
+                            <div class="input-wrapper input-radio-wrapper">
+                                <div class="input-radio-group">
+                                    <div class="form-check form-check-custom form-check-solid">
+                                        <input class="form-check-input" formControlName="scanOrder" name="scanOrder"
+                                            type="radio" value="0" id="asc" />
+                                        <label class="form-check-label" for="asc">
+                                            Ascending
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-custom form-check-solid">
+                                        <input class="form-check-input" formControlName="scanOrder" name="scanOrder"
+                                            type="radio" value="1" id="desc" />
+                                        <label class="form-check-label" for="desc">
+                                            Descending
+                                        </label>
+                                    </div>
+                                </div>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'required',
+                            message: 'Please select Scan order.',
+                            control: storeForm.controls['scanOrder']
+                        }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Game Code Length
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent"
+                                    formControlName="gameCodeLength" min="3" max="19"
+                                    [ngClass]="{'is-invalid':storeForm.controls['gameCodeLength'].invalid && storeForm.get('gameCodeLength')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter Game Code.',
+                                        control: storeForm.controls['gameCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'min',
+                                        message: 'Game code length should be greater than 3.',
+                                        control: storeForm.controls['gameCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'max',
+                                        message: 'Game code length should be less than or equal to 19.',
+                                        control: storeForm.controls['gameCodeLength']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Pack Code Length
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent"
+                                    formControlName="packCodeLength" min="3" max="19"
+                                    [ngClass]="{'is-invalid':storeForm.controls['packCodeLength'].invalid && storeForm.get('packCodeLength')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter pack Code.',
+                                        control: storeForm.controls['packCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'min',
+                                        message: 'Pack code length should be greater than 3.',
+                                        control: storeForm.controls['packCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'max',
+                                        message: 'Pack code length should be less than or equal to 19.',
+                                        control: storeForm.controls['packCodeLength']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Ticket Code Length
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent"
+                                    formControlName="ticketCodeLength" min="3" max="19"
+                                    [ngClass]="{'is-invalid':storeForm.controls['ticketCodeLength'].invalid && storeForm.get('ticketCodeLength')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter ticket code.',
+                                        control: storeForm.controls['ticketCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'min',
+                                        message: 'Ticket code length should be greater than 3.',
+                                        control: storeForm.controls['ticketCodeLength']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'max',
+                                        message: 'Ticket code length should be less than or equal to 19.',
+                                        control: storeForm.controls['ticketCodeLength']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Online Commission
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent"
+                                    formControlName="onlineCommission" min="0" max="100"
+                                    [ngClass]="{'is-invalid':storeForm.controls['onlineCommission'].invalid && storeForm.get('onlineCommission')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: ' Please enter online commission.',
+                                        control: storeForm.controls['onlineCommission']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'min',
+                                        message: 'Online commission should be greater than 0.',
+                                        control: storeForm.controls['onlineCommission']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'max',
+                                            message: 'Online commission should be less than 100.',
+                                            control: storeForm.controls['onlineCommission']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Instant commission
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent" min="0" max="100"
+                                    formControlName="instantCommission"
+                                    [ngClass]="{'is-invalid':storeForm.controls['instantCommission'].invalid && storeForm.get('instantCommission')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please enter instant commission.',
+                                        control: storeForm.controls['instantCommission']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'min',
+                                        message: 'Instant commission should be greater than 0.',
+                                        control: storeForm.controls['instantCommission']
+                                    }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                            validation: 'max',
+                                            message: 'Instant commission should be less than 100.',
+                                            control: storeForm.controls['instantCommission']
+                                    }"></ng-container>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Validity</label>
+                            <div class="input-wrapper">
+                                <mat-form-field appearance="outline" class="form-rounded-input form-date-picker">
+                                    <!-- <mat-label>Validity</mat-label> -->
+                                        <input matInput [matDatepicker]="picker" formControlName="validity" [min]="minDate" class="form-control">
+                                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                                        <mat-datepicker #picker></mat-datepicker>
+                                   
+                                </mat-form-field>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                    validation: 'required',
+                                    message: 'Please enter validity.',
+                                    control: storeForm.controls['validity']
+                                }"></ng-container>
+                                <ng-template #formError let-validation="validation" let-message="message"
+                                    let-control="control">
+                                    <mat-error *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+                                        {{ message }}
+                                    </mat-error>
+                                </ng-template>
+                            </div>
+                           
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Store Admins</label>
+                            <div class="input-wrapper custom-multi-select">
+                                <ng-select [items]="storeAdminList" bindLabel="firstName" bindValue="id"
+                                    [multiple]="true" class="form-control bg-transparent" formControlName="storeAdminId"
+                                    [ngClass]="{'is-invalid': storeForm.controls['storeAdminId'].invalid && storeForm.get('storeAdminId')?.touched}">
+                                </ng-select>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                        validation: 'required',
+                                        message: 'Please select at least one store admin',
+                                        control: storeForm.controls['storeAdminId']
+                                    }">
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn"
+                        data-bs-dismiss="modal">
+                        <i class="ki-duotone ki-cross fs-2">
+                            <span class="path1"></span>
+                            <span class="path2"></span>
+                        </i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary icon-btn" [disabled]="!isEdit &&  storeForm.invalid">
+                        <i class="ki-duotone ki-check  fs-2"></i>
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert" class="error-message">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>

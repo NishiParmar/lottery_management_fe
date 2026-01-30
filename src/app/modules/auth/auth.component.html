@@ -1,0 +1,47 @@
+<!-- <div class="d-flex flex-column flex-center flex-column-fluid">
+  <div class="d-flex flex-column flex-center text-center p-10">
+    <div class="card card-flush  w-lg-650px py-5">
+      <div class="card-body py-15 py-lg-20">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<div class="d-flex flex-column flex-md-row flex-column-fluid">
+
+  <!--begin::Body-->
+  <div class="d-flex flex-column flex-md-row-fluid w-md-50 p-6 p-sm-10 order-2 order-md-2">
+    <!--begin::Form-->
+    <div class="d-flex flex-center flex-column flex-md-row-fluid">
+      <!--begin::Wrapper-->
+      <div class="<?php echo $params['wrapperClass']?> w-100 w-md-400px w-lg-500px p-2 p-sm-6 p-lg-10">
+        <router-outlet></router-outlet>
+      </div>
+      <!--end::Wrapper-->
+    </div>
+    <!--end::Form-->
+
+    <!--begin::Footer-->
+    <!-- <div class="d-flex flex-center flex-wrap px-5">
+      <div class="d-flex fw-semibold text-primary fs-base">
+        <a href="#" class="px-5" target="_blank">Terms</a>
+
+        <a href="#" class="px-5" target="_blank">Plans</a>
+
+        <a href="#" class="px-5" target="_blank">Contact Us</a>
+      </div>
+    </div> -->
+    <!--end::Footer-->
+  </div>
+  <!--end::Body-->
+
+  <!--begin::Aside-->
+  <div class="d-none d-md-flex flex-md-row-fluid w-md-50 bgi-size-cover bgi-position-center order-1 order-md-1 bg-primary auth-bg ">
+    <!--begin::Content-->
+    <div class="d-flex flex-column flex-center py-15 px-5 px-md-15 w-100">
+    </div>
+    <!--end::Content-->
+  </div>
+  <!--end::Aside-->
+</div>

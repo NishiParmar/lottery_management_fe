@@ -1,0 +1,358 @@
+<div class="table-header-wrapper d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+  <div class="position-relative input-wrapper table-search">
+    @if(type != pageType.CLOSEOUT){
+    <i class="ki-duotone ki-magnifier fs-2 position-absolute top-50 translate-middle-y ms-4">
+      <span class="path1"></span>
+      <span class="path2"></span>
+    </i>
+    <input matInput (keyup)="applyFilter($event)" class="form-control w-250px fs-7 ps-12" placeholder="Search..."
+      #input>
+    }
+  </div>
+  @if(type == pageType.ACTIVEPACK){
+  <div class="input-wrapper ms-auto">
+    <label class="fw-semibold fs-8">Filter By</label>
+    <select class="form-control bg-transparent min-w-250px max-w-250px" [(ngModel)]="selectedGameId"
+      placeholder="select game" (change)="onGameChange($event)">
+      <option value="0">ALL</option>
+      <option *ngFor="let game of gameList" [value]="game.code">
+        <span class="active-game">{{ game.name }}</span>
+      </option>
+    </select>
+  </div>
+  }
+  @if(type != pageType.INVENTORY && type != pageType.CLOSEOUT){
+  <div class="input-wrapper">
+    <label class="fw-semibold fs-8">Status</label>
+    <select class="form-control bg-transparent min-w-250px max-w-250px" placeholder="select status"
+      (change)="onStatusChange()" [(ngModel)]="selectedStatus">
+      <option value="0">ALL</option>
+      <option [value]="isActive">Active</option>
+      <option [value]="isInActive">In Active</option>
+      @if(type == pageType.ACTIVEPACK){
+      <option [value]="isInStock">In Stock</option>
+      <option [value]="isSold">Sold</option>
+      <option [value]="isReturn">Return</option>
+      }
+    </select>
+  </div>
+  }
+
+  <!-- <select class="form-control bg-transparent min-w-250px max-w-250px" [(ngModel)]="selectedStatus"
+    (change)="onStatusChange($event)">
+    <option value="0">ALL</option>
+    <option [value]="isActive">Active</option>
+    <option [value]="isInActive">Inactive</option>
+  </select> -->
+  @if(selection.selected.length > 0 && selectedStatus == isActive){<button type="button"
+    class="btn btn-primary icon-btn" (click)="onDelete(action.BULK)">Delete Selected</button>}
+  @if(selection.selected.length > 0 && selectedStatus == isInActive){<button type="button"
+    class="btn btn-primary icon-btn" (click)="onReactive(action.BULK)">Reactive Selected</button>}
+</div>
+
+<div class="custom-table">
+  @if(dataSource){
+  <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSortChange($event)">
+    <!-- @if(type != pageType.ACTIVEPACK){ -->
+    <ng-container matColumnDef="select">
+      <th mat-header-cell *matHeaderCellDef>
+        <mat-checkbox (click)="preventSelection($event)" (change)="toggleAllRows($event)"
+          [checked]="selection.hasValue() && isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()"
+          [aria-label]="checkboxLabel()">
+        </mat-checkbox>
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <mat-checkbox (click)="$event.stopPropagation()" (change)="toggleRow(row, $event)"
+          [checked]="selection.isSelected(row)" [aria-label]="checkboxLabel(row)">
+        </mat-checkbox>
+      </td>
+    </ng-container>
+    <!-- } -->
+    @for(header of displayedColumns; track header) {
+    <ng-container matColumnDef="{{header.value}}">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ header.title }}
+      </th>
+      <!-- <td mat-footer-cell *matFooterCellDef class="fw-bold">
+          Total
+        </td> -->
+      <td mat-cell *matCellDef="let row; let i = index">
+
+        <ng-container *ngIf="header.title == 'No.'">
+
+          {{ i + 1 }}
+
+          <!-- <td mat-footer-cell *matFooterCellDef class="fw-bold">
+              Total
+            </td> -->
+        </ng-container>
+
+        <ng-container *ngIf="header.title != 'Actions' 
+                && header.title != 'Status' 
+                && header.title != '' 
+                && header.title != 'No of Admin' 
+                && header.title != 'Instant Commission' 
+                && header.title != 'Online Commission'
+                && header.title != 'Value'
+                && header.title != 'Ticket Name'
+                && header.title != 'Lottery ID'
+                && header.title != 'Active Date' 
+                && header.title != 'Transaction Date'
+                && header.title != 'Total Value'
+                && header.title != 'Sold Value'
+                && header.title != 'Ticket Price'
+                && header.title != 'Amount'
+                ">
+          {{ row[header.value] }}
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Value'">
+          ${{ (type == pageType.INVENTORY) ? (row.ticketPrice | number : '1.2-2') : (row.game.ticketPrice | number : '1.2-2')}}
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Total Value' 
+        || header.title == 'Sold Value' 
+        || header.title == 'Ticket Price'
+        || header.title == 'Amount'">
+          ${{ row[header.value] | number : '1.2-2'}}
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Ticket Name'">
+          <span> {{ (type == pageType.INVENTORY) ? row.name : row.game.name}} </span>
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Lottery ID'">
+          <span> {{ (type == pageType.INVENTORY) ? row.code : row.game.code}} </span>
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Status'">
+          <span class="badge badge-success" *ngIf="row[header.value] == isActive">{{row[header.value]}}</span>
+          <span class="badge badge-secondary" *ngIf="row[header.value] == isInActive">{{row[header.value]}}</span>
+          <span class="badge badge-warning" *ngIf="row[header.value] == isSold">{{row[header.value]}}</span>
+          <span class="badge badge-primary" *ngIf="row[header.value] == isInStock">{{row[header.value]}}</span>
+          <span class="badge badge-light-danger" *ngIf="row[header.value] == isReturn">{{row[header.value]}}</span>
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Active Date'">
+          @if((getCheck(row, isActive) == true)){
+          {{row.activateDate | date:'MM-dd-yyyy' }}
+          }
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Transaction Date'">
+          {{row.transactionDate | date: 'MM-dd-yyyy' }}
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'No of Admin'">
+
+          @if(
+          (type == pageType.STORE && (storeAdmin | hasPermission)) ||
+
+          (type == pageType.BRANCH && (branchAdmin | hasPermission))
+          ){
+          <span class="td-number-link cursor-pointer" (click)="onAdminSelect(row)">
+            {{ row[header.value] }}
+          </span>
+          }
+          @else{
+          <span>
+            {{ row[header.value] }}
+          </span>
+          }
+
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Instant Commission'">
+          {{ row[header.value] }}%
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Online Commission'">
+          {{ row[header.value] }}%
+        </ng-container>
+
+        <ng-container *ngIf="header.title == 'Actions'">
+          @if (type == pageType.INVENTORY && (activepackViewfrominventory | hasPermission)) {
+          <button class="btn btn-icon btn-bg-light btn-active-color-warning btn-sm me-1 edit-icon-btn"
+            (click)="onViewPack(row)">
+            <i class="ki-duotone ki-arrow-right fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+          </button>
+          }
+
+          @if((type == pageType.STOREADMIN && (storeAdminEdit | hasPermission)) ||
+          (type == pageType.STORE && (storeEdit | hasPermission)) ||
+          (type == pageType.BRANCHADMIN && (branchAdminEdit | hasPermission)) ||
+          (type == pageType.BRANCH && (branchEdit | hasPermission)) ||
+          (type == pageType.EMPLOYEE && (employeeEdit | hasPermission)) ||
+          (type == pageType.GAME && (gameEdit | hasPermission)) ||
+          (type == pageType.ACTIVEPACK && (activePackEdit | hasPermission)) ||
+          (type == pageType.BANKDEPOSITE && (bankDepositeEdit | hasPermission))
+          ){
+          <button class="btn btn-icon btn-bg-light btn-active-color-warning btn-sm me-1 edit-icon-btn"
+            (click)="onEdit(row)">
+            <i class="ki-duotone ki-pencil fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+          </button>
+          }
+
+
+          @if((getCheck(row, isActive) == true) &&
+          ((type == pageType.STOREADMIN && (storeAdminDelete| hasPermission)) ||
+          (type == pageType.STORE && (storeDelete | hasPermission)) ||
+          (type == pageType.BRANCHADMIN && (branchAdminDelete | hasPermission)) ||
+          (type == pageType.BRANCH && (branchDelete | hasPermission)) ||
+          (type == pageType.EMPLOYEE && (employeeDelete | hasPermission)) ||
+          (type == pageType.GAME && (gameDelete | hasPermission)) ||
+          (type == pageType.ACTIVEPACK && (activePackdelete | hasPermission)) ||
+          (type == pageType.BANKDEPOSITE && (bankDepositeDelete | hasPermission)) 
+          )){
+          <button class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1 delete-icon-btn"
+            (click)="onDelete(action.SINGLE,row)">
+            <i class="ki-duotone ki-trash fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+              <span class="path4"></span>
+              <span class="path5"></span>
+            </i>
+            <!-- <app-keenicon name="trash" class="fs-2"></app-keenicon> -->
+          </button>
+          }
+
+          @if((getCheck(row, isInActive) == true) &&
+          ((type == pageType.STOREADMIN && (storeAdminReactive| hasPermission)) ||
+          (type == pageType.STORE && (storeReactive | hasPermission)) ||
+          (type == pageType.BRANCHADMIN && (branchAdminReactive | hasPermission)) ||
+          (type == pageType.BRANCH && (branchReactive | hasPermission)) ||
+          (type == pageType.EMPLOYEE && (employeeReactive | hasPermission)) ||
+          (type == pageType.GAME && (gameReactive | hasPermission)) ||
+          (type == pageType.BANKDEPOSITE && (bankDepositeReactive | hasPermission))
+          )){
+          <button class="btn btn-icon btn-bg-light btn-active-color-success btn-sm me-1 delete-icon-btn"
+            (click)="onReactive(action.SINGLE,row)">
+            <i class="ki-duotone ki-arrows-circle fs-2">
+              <i class="path1"></i>
+              <i class="path2"></i>
+            </i>
+            <!-- <app-keenicon name="trash" class="fs-2"></app-keenicon> -->
+          </button>
+          }
+
+          @if((getCheck(row, isInActive) == true) && type == pageType.ACTIVEPACK && (activePackActive | hasPermission)){
+          <button class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1 delete-icon-btn"
+            (click)="onActive(row)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+              class="bi bi-lightning-charge-fill" viewBox="0 0 16 16">
+              <path
+                d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z" />
+            </svg>
+          </button>
+          }
+          @if(!isCloseOutEdit){
+          @if (type == pageType.CLOSEOUT && (closeOutSaleWholePack| hasPermission) ) {
+          <button class="btn btn-icon btn-bg-light btn-active-color-warning btn-sm me-1 edit-icon-btn"
+            (click)="onSalePack(row)">
+            <i class="ki-duotone ki-purchase">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+          </button>
+          }
+          @if(type == pageType.CLOSEOUT && (closeOutRevertSoldPack| hasPermission) && row.soldValue > 0){
+          <button class="btn btn-icon btn-bg-light btn-active-color-warning btn-sm me-1 edit-icon-btn"
+            (click)="onRevertSoldPack(row)">
+            <i class="ki-duotone ki-arrows-circle">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+          </button>
+          }
+          }
+        </ng-container>
+      </td>
+
+      @if(type == pageType.ACTIVEPACK){
+      <!-- || type == pageType.INVENTORY -->
+      <!-- Footer Cell -->
+      <td mat-footer-cell *matFooterCellDef>
+        <ng-container *ngIf="header.title == 'Total Value'">
+          <!-- <span class="fw-bold fs-4"> {{ totalValue > 0 ? totalValue : ''}}</span> -->
+          <span class="fw-bold fs-4">${{ getTotalByKey('totalValue')}}</span>
+        </ng-container>
+        <ng-container *ngIf="header.title == 'Total Ticket'">
+          <!-- <span class="fw-bold fs-4">{{ totalTickets > 0 ? totalTickets : '' }}</span>  -->
+          <span class="fw-bold fs-4">${{ getTotalByKey('totalTickets') }}</span>
+        </ng-container>
+      </td>
+      }
+
+      @if(type == pageType.INVENTORY){
+      <td mat-footer-cell *matFooterCellDef>
+        <ng-container *ngIf="header.title == 'Total Value'">
+          <span class="fw-bold fs-4">${{ getTotalByKey('totalValue') }}</span>
+        </ng-container>
+        <ng-container *ngIf="header.title == 'Active Box'">
+          <span class="fw-bold fs-4">${{ getTotalByKey('activeBox') }}</span>
+        </ng-container>
+        <ng-container *ngIf="header.title == 'Inventory Stock'">
+          <span class="fw-bold fs-4">${{ getTotalByKey('inventoryStock') }}</span>
+        </ng-container>
+      </td>
+      }
+      @if(type == pageType.CLOSEOUT){
+      <td mat-footer-cell *matFooterCellDef>
+        <ng-container *ngIf="header.title == 'Total Sold'">
+          <span class="fw-bold fs-4">{{ getTotalByKey('totalSold') }} </span>
+        </ng-container>
+        <ng-container *ngIf="header.title == 'Sold Value'">
+          <span class="fw-bold fs-4">${{ getTotalByKey('soldValue') }} </span>
+        </ng-container>
+        <ng-container *ngIf="header.title == 'Ticket Left'">
+          <span class="fw-bold fs-4">{{ getTotalByKey('ticketLeft') }} </span>
+        </ng-container>
+      </td>
+      }
+    </ng-container>
+    }
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumnKeys"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumnKeys;"
+      [ngClass]="{ 'close-out-row': type === pageType.CLOSEOUT && isCloseOutEdit }"
+    ></tr>
+    @if(type == pageType.ACTIVEPACK || type == pageType.INVENTORY || type == pageType.CLOSEOUT){
+    <!-- || type == pageType.CLOSEOUT -->
+    <tr class="table-total-row" mat-footer-row *matFooterRowDef="displayedColumnKeys"></tr>
+    }
+    <!-- Row shown when there is no matching data. -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumnKeys.length">No data matching the filter</td>
+    </tr>
+  </table>
+  }
+</div>
+@if(type != pageType.CLOSEOUT){
+        <mat-paginator class="pagination-wrapper"  
+              [length]="totalRecords"
+              [pageSize]="page"
+              (page)="onPageChange($event)"
+              showFirstLastButtons>
+              
+        </mat-paginator>
+}
+
+<swal #deleteSwal [swalOptions]="swalOptions"  icon="warning"
+   [focusCancel]="true"
+  [customClass]="{ popup: 'delete-modal',confirmButton: 'btn btn-primary', cancelButton: 'btn btn-light btn-outline border-gray-200'}">
+</swal>
+
+<swal #selectStoreSwal [swalOptions]="swalOptions" title="Store or Branch Selection Required"
+  text="Please select a store or branch to perform this action." icon="warning" [customClass]="{ 
+    popup: 'delete-modal', 
+    confirmButton: 'btn btn-primary', 
+    cancelButton: 'btn btn-light btn-outline border-gray-200' 
+  }" [showCancelButton]="false" confirmButtonText="OK">
+</swal>

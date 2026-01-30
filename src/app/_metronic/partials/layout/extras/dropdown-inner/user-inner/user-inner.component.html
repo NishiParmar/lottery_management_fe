@@ -1,0 +1,34 @@
+<ng-container>
+  <div class="menu-item px-3">
+    <div class="menu-content d-flex align-items-center px-3">
+      <!-- <div class="symbol symbol-50px me-5">
+        <img alt="Logo" [src]="" />
+        {{ userDetail.fullName.split(' ')[0][0] }}{{ userDetail.fullName.split(' ')[1][0] }}
+      </div> -->
+
+      <div class="d-flex flex-column">
+        <div class="fw-bolder d-flex align-items-center fs-5">
+          {{userDetail.fullName}}
+        </div>
+        <a class="fw-bold text-muted text-hover-primary fs-7 cursor-pointer">
+          {{userDetail.email}}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="separator my-2"></div>
+
+  <!-- <div class="menu-item px-5">
+    <a routerLink="/crafted/pages/profile" class="menu-link px-5">
+      My Profile
+    </a>
+  </div> -->
+
+  <div class="menu-item px-5">
+    <a class="menu-link px-5 cursor-pointer" routerLink="/client/change-password" placement="top-start" ngbTooltip="Change Password">Change Password</a>
+  </div>
+  <div class="menu-item px-5">
+    <a (click)="logout()" class="menu-link px-5 cursor-pointer"> Sign Out </a>
+  </div>
+</ng-container>

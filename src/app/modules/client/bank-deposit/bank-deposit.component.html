@@ -1,0 +1,145 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+    <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+        <span class="svg-icon svg-icon-primary svg-icon-2x">
+            <app-keenicon name="bank" class="fs-lg-2tx btn-color-dark"></app-keenicon>
+        </span>
+        Bank Deposit List
+    </h1>
+    @if(permissions.BANKDEPOSITEADD | hasPermission){
+    <button type="button" class="btn btn-primary icon-btn"
+        (click)="LoadForm()">
+        <i class="ki-duotone ki-plus fs-2"></i> Add Bank Deposit
+    </button>
+    }
+</div>
+
+@if(permissions.BANKDEPOSITEVIEW| hasPermission){
+<div class="card">
+    <div class="card-body">
+        <app-data-table [columnList]="bankDepositTable" [tableData]="data" [type]="pageType"
+            (editRecord)="updateBankDepositDetail($event)" (deleteRecord)="removeBankDeposit($event)"></app-data-table>
+    </div>
+</div>
+}
+
+<div class="modal fade" id="formModal" #formModal tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-5 bg-dark">
+                <h5 class="modal-title text-white" id="formModalLabel">Add Bank Deposit</h5>
+                <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form [formGroup]="form" (ngSubmit)="submit()">
+                <div class="modal-body">
+                    <div class="d-flex flex-column scroll-y me-n7 pe-7 mw-650px" id="kt_modal_update_customer_scroll"
+                        data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}"
+                        data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+                        data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Store</label>
+                            <div class="input-wrapper">
+                                <select class="form-control bg-transparent" formControlName="storeId"
+                                    placeholder="select store" (change)="onStoreChange($event)">
+                                    <option *ngFor="let store of storeList" [value]="store.id">
+                                        <span class="active-store">{{ store.name }}</span>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Branch</label>
+                            <div class="input-wrapper">
+                                <select class="form-control bg-transparent" formControlName="branchId"
+                                    placeholder="select branch" (change)="onBranchChange($event)">
+                                    <option value="" selected>Please select branch</option>
+                                    <option *ngFor="let branch of branchList" [value]="branch.id">
+                                        <span class="active-branch">{{ branch.name }}</span>
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">Amount</label>
+                            <div class="input-wrapper">
+                                <input type="number" class="form-control bg-transparent" formControlName="amount"
+                                    [ngClass]="{'is-invalid':form.controls['amount'].hasError('required')  && form.get('amount')?.touched}" />
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Please enter Amount.',
+                                control: form.controls['amount']
+                        }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'min',
+                            message: 'Amount must be greater than 0.',
+                            control: form.controls['amount']
+                        }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                            validation: 'max',
+                            message: 'Amount must be less than 999999.',
+                            control: form.controls['amount']
+                        }"></ng-container>
+                            </div>
+                        </div>
+                        <div class="fv-row inline-form-group mb-9">
+                            <label class="fw-semibold fs-6 mb-1">
+                                Notes
+                            </label>
+                            <div class="input-wrapper">
+                                <textarea class="form-control bg-transparent" formControlName="note"
+                                    [ngClass]="{'is-invalid':form.controls['note'].hasError('required') && form.get('note')?.touched}"></textarea>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Please enter note.',
+                                control: form.controls['note']
+                            }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'minlength',
+                                message: 'Note should have at least 1 characters.',
+                                control: form.controls['note']
+                            }"></ng-container>
+                                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'maxlength',
+                                message: 'Note should have maximum 255 characters.ḍ',
+                                control: form.controls['note']
+                            }"></ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn"
+                        data-bs-dismiss="modal">
+                        <i class="ki-duotone ki-cross fs-2">
+                            <span class="path1"></span>
+                            <span class="path2"></span>
+                        </i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary icon-btn">
+
+                        <i class="ki-duotone ki-check  fs-2"></i>
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+    <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+        <div class="fv-plugins-message-container">
+            <span role="alert" class="error-message">
+                {{ message }}
+            </span>
+        </div>
+    </ng-container>
+</ng-template>
+<swal #selectStoreSwal [swalOptions]="swalOptions" title="Store Selection Required"
+  text="Please select a store. A branch cannot be created without assigning it to a specific store." icon="warning"
+  [customClass]="{ 
+  popup: 'delete-modal', 
+  confirmButton: 'btn btn-primary', 
+  cancelButton: 'btn btn-light btn-outline border-gray-200' 
+}" [showCancelButton]="false" confirmButtonText="OK">
+</swal>

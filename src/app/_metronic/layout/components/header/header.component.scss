@@ -1,0 +1,43 @@
+::ng-deep app-header.app-header {
+    height: auto;
+    padding: 10px;
+    .app-container {
+        @media(max-width:575px){
+            flex-wrap: wrap;
+            padding: 0 12px !important;
+        }
+     
+    }
+    .header-select-list {
+        padding: 0 15px;
+        @media(max-width:992px){
+            width: -webkit-fill-available;
+        }
+        @media(max-width:575px){
+            order: 3;
+            padding: 0;
+        }
+        form {
+            @media(max-width:992px){
+            width: 100%;
+            }
+            @media(max-width:360px){
+                flex-direction: column;
+            }
+            .fv-row {
+                flex: 1;
+        @media(max-width:360px){
+            width: 100%;
+        }
+                }
+            select {
+                @media(max-width:992px){
+                    min-width: unset !important;
+                width: 100%;
+                }
+            }
+        }
+
+    }
+}
+

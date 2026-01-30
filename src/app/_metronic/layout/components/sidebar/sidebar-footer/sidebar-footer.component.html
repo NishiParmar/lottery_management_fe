@@ -1,0 +1,26 @@
+  <!-- lower menus -->
+  <!-- <div class="menu menu-column menu-rounded menu-sub-indention fw-semibold fs-6">
+  @for (lowerMenu of lowerMenus; track lowerMenu.name) {
+    <div class="menu-item">
+      <a class="menu-link without-sub" routerLink={{lowerMenu.navigation}} routerLinkActive="active">
+        <span class="menu-icon">
+          <app-keenicon name={{lowerMenu.icon}} class="fs-2"></app-keenicon>
+        </span>
+        <span class="menu-title">{{lowerMenu.name}}</span>
+      </a>
+    </div>
+    }
+  </div> -->
+  <div class="app-sidebar-footer flex-column-auto pt-2 gap-2" id="kt_app_sidebar_footer">
+    @for (lowerMenu of lowerMenus; track lowerMenu.name) {  
+    <div class="menu-item">
+      <a routerLink={{lowerMenu.navigation}} routerLinkActive="active" class="mt-2 menu-link ps-4 btn btn-flex flex-start gap-2 overflow-hidden text-nowrap px-0 h-40px w-100" data-bs-toggle="tooltip" data-bs-trigger="hover" data-bs-dismiss-="click" title="">
+        <span class="menu-icon">
+          <app-keenicon name={{lowerMenu.icon}} class="fs-2"></app-keenicon>
+        </span>
+        <span class="menu-title">{{lowerMenu.name}}</span>
+      </a>
+    </div>
+  }
+  </div>
+

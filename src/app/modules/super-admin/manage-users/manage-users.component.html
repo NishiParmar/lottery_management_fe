@@ -1,0 +1,328 @@
+<div class="page-head d-flex align-items-center justify-content-between py-3 py-lg-6">
+  <h1 class="d-flex align-items-center gap-2 text-gray-900 fw-bold fs-3 my-0">
+    <span class="svg-icon svg-icon-primary svg-icon-2x">
+      <app-keenicon name="profile-user" class="fs-2"></app-keenicon>
+    </span>
+    Employee List
+  </h1>
+  @if(permissions.EMPLOYEEADD | hasPermission){
+    <button type="button" class="btn btn-primary icon-btn" 
+      (click)="LoadForm()">
+      <i class="ki-duotone ki-plus fs-2"></i> Add Employee
+    </button>
+  }
+</div>
+  @if(permissions.EMPLOYEEVIEW | hasPermission){
+    <div class="card">
+      <div class="card-body">
+        <app-data-table [columnList]="userListTable" [tableData]="data" [type]="pageType"
+          (editRecord)="updateEmployeeDetail($event)" (deleteRecord)="removeEmployee($event)"></app-data-table>
+      </div>
+    </div>
+  }
+
+<div class="modal fade" #formModal id="formModal" tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+  <div class="modal-dialog mw-750px">
+    <div class="modal-content">
+      <div class="modal-header py-5 bg-dark">
+        <h5 class="modal-title text-white" id="formModalLabel">{{isEdit ? 'Edit' : 'Add'}} Employee</h5>
+        <button type="button" class="btn-close bg-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      @if(page == 1){
+          <form [formGroup]="form">
+          <div class="modal-body">
+          <div class="d-flex flex-column scroll-y me-n7 pe-7" id="kt_modal_update_customer_scroll"
+            data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto"
+            data-kt-scroll-dependencies="#kt_modal_update_customer_header"
+            data-kt-scroll-wrappers="#kt_modal_update_customer_scroll" data-kt-scroll-offset="300px">
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Store</label>
+              <div class="input-wrapper">
+                  <select class="form-control bg-transparent" formControlName="storeId"
+                  placeholder="select store" (change)="onStoreChange($event)">
+                      <option *ngFor="let store of storeList" [value]="store.id">
+                          <span class="active-store">{{ store.name }}</span>
+                      </option>
+                  </select>
+              </div>
+            </div>
+
+          <div class="fv-row inline-form-group mb-9">
+            <label class="fw-semibold fs-6 mb-1">Branch</label>
+            <div class="input-wrapper">
+                <select class="form-control bg-transparent" formControlName="branchId"
+                placeholder="select branch">
+                  <option value="" selected>Please select branch</option>
+                    <option *ngFor="let branch of branchList" [value]="branch.id">
+                        <span class="active-branch">{{ branch.name }}</span>
+                    </option>
+                </select>
+            </div>
+          </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">First Name</label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="first_name"
+                  [ngClass]="{'is-invalid':form.controls['first_name'].hasError('required')  && form.get('first_name')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter first name.',
+                        control: form.controls['first_name']
+                      }"></ng-container>
+              </div>
+            </div>
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">
+                Last Name
+              </label>
+              <div class="input-wrapper">
+                <input type="text" class="form-control bg-transparent" formControlName="last_name"
+                  [ngClass]="{'is-invalid':form.controls['last_name'].hasError('required')  && form.get('last_name')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                                validation: 'required',
+                                message: 'Please enter last name.',
+                                control: form.controls['last_name']
+                }"></ng-container>
+              </div>
+            </div>
+
+            <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Email</label>
+              <div class="input-wrapper">
+                  <input type="text" class="form-control bg-transparent" formControlName="email" [attr.disabled]="isEdit ? true : null"
+                      [ngClass]="{'is-invalid':form.controls['email'].hasError('required') && form.get('email')?.touched}" />
+                      <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                          validation: 'required',
+                          message: 'Please enter email.',
+                          control: form.controls['email']
+                        }"></ng-container>
+                      <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                          validation: 'pattern',
+                          message: 'Please enter a valid email format.',
+                          control: form.controls['email']
+                        }"></ng-container>
+              </div>
+          </div>
+
+          <div class="fv-row inline-form-group mb-9">
+            <label class="fw-semibold fs-6 mb-1">Contact Number
+            </label>
+            <div class="input-wrapper required-input">
+                <input type="text" class="form-control bg-transparent" formControlName="contactNo"
+                    [ngClass]="{'is-invalid':form.controls['contactNo'].invalid && form.get('contactNo')?.touched}" />
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'required',
+                        message: 'Please enter contact Number.',
+                        control: form.controls['contactNo']
+                    }"></ng-container>
+                <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                        validation: 'pattern',
+                        message: 'Contact Number must be between 9 to 13 characters.',
+                        control: form.controls['contactNo']
+                    }"></ng-container>
+            </div>
+        </div>
+
+        @if(!isEdit){
+          <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Password</label>
+              <div class="input-wrapper password-input-wrapper">
+                  <input type="password" class="form-control bg-transparent" formControlName="password"
+                      [ngClass]="{'is-invalid':form.controls['password'].hasError('required') && form.get('password')?.touched}" />
+                      <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                          validation: 'required',
+                          message: 'Password is required',
+                          control: form.controls['password']
+                      }"></ng-container>
+                      <ng-container class="invalid-msg-lg" [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                          validation: 'pattern',
+                          message: 'Password must be 8-16 characters with at least one uppercase, one lowercase, one number, and one special character (@$!%*?&)',
+                          control: form.controls['password']
+                      }"></ng-container>
+              </div>
+          </div>
+
+          <div class="fv-row inline-form-group mb-9">
+              <label class="fw-semibold fs-6 mb-1">Confirm Password</label>
+              <div class="input-wrapper password-input-wrapper">
+                  <input type="password" class="form-control bg-transparent" formControlName="confirmPassword"
+                      [ngClass]="{'is-invalid':form.controls['confirmPassword'].hasError('required') && form.get('confirmPassword')?.touched}" />
+                  
+                      <ng-container [ngTemplateOutlet]="formError" [ngTemplateOutletContext]="{
+                          validation: 'required',
+                          message: 'Confirm password is required',
+                          control: form.controls['confirmPassword']
+                      }"></ng-container>
+                      <ng-container
+                          *ngIf="form.get('confirmPassword')?.errors?.['passwordMismatch'] && form.get('confirmPassword')?.touched">
+                      <div class="fv-plugins-message-container text-danger">
+                          <span role="alert">
+                              The password and confirm password fields must be identical.
+                          </span>
+                      </div>
+                  </ng-container>
+              </div>
+          </div>
+        }
+      </div>
+    </div>
+          </form>
+        }
+
+      @if(page == 2){
+          <div class="modal-body">
+            <mat-card class="permition-card-wrapper">
+              <h2 class="fs-3 fw-bold form-label mb-2">Permissions</h2>
+              <div class="permition-card" *ngFor="let permission of permissionList">
+                <!-- Parent Checkbox -->
+                <mat-checkbox class="custom-mat-checkbox" color="primary"  
+                  [(ngModel)]="permission.checked"
+                  [indeterminate]="permission.indeterminate"
+                  (change)="toggleParent(permission)">
+                  {{ permission.name }}
+                </mat-checkbox>
+            
+                <div class="child-container">
+                  <!-- Child Checkboxes -->
+                  <mat-checkbox class="custom-mat-checkbox" color="primary" *ngFor="let child of permission.childPermissions"
+                    [(ngModel)]="child.checked"
+                    (change)="toggleChild(permission)">
+                    {{ child.name }}
+                  </mat-checkbox>
+                </div>
+              </div>
+            </mat-card>
+            @if(noPermission){<p class="text-danger">Please select any permission</p>}
+          </div>
+      }
+
+      @if(page == 3){
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div>
+                <div class="fw-bold">First Name :</div>
+                <div class="text-gray-600">{{form.value.first_name}}</div>
+              </div>
+    
+              <div class="mt-4">
+                <div class="fw-bold">Last Name :</div>
+                <div class="text-gray-600">{{form.value.last_name}}</div>
+              </div>
+    
+              <div class="mt-4">
+                <div class="fw-bold">Email :</div>
+                <div class="text-gray-600">{{form.value.email}}</div>
+              </div>
+    
+            </div>
+            <div class="col-md-6">
+              <div class="mt-4">
+                <div class="fw-bold">Contact Number :</div>
+                <div class="text-gray-600">{{form.value.contactNo}}</div>
+              </div>
+              
+              <div class="mt-4">
+                <div class="fw-bold">Store :</div>
+                <div class="text-gray-600">{{getStore('store',form.value.storeId)}}</div>
+              </div>
+              
+              <div class="mt-4">
+                <div class="fw-bold">Branch :</div>
+                <div class="text-gray-600">{{getStore('branch',form.value.branchId)}}</div>
+              </div>
+            </div>
+          </div>
+         
+          
+
+        
+          <div class="mt-4"> 
+            <h6 class="fs-3 fw-bold form-label mb-2">Permission :</h6>
+            <ul class="permission-list-ul">
+              <ng-container *ngFor="let permission of permissionList">
+                <li *ngIf="isPermissionSelected(permission)">
+                  
+                  <!-- Show parent permission if selected -->
+                  <span *ngIf="form.value.permissions.includes(permission.id)">
+                    {{ permission.name }}
+                  </span>
+            
+                  <!-- Show child permissions only if at least one is selected -->
+                  <ul *ngIf="hasSelectedChild(permission)">
+                    <ng-container *ngFor="let child of permission.childPermissions">
+                      <li *ngIf="form.value.permissions.includes(child.id)">
+                        {{ child.name }}
+                      </li>
+                    </ng-container>
+                  </ul>
+                  
+                </li>
+              </ng-container>
+            </ul>
+          </div>
+        </div>
+      }
+
+        <div class="modal-footer justify-content-center">
+          @if(page == 1){ <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn" data-bs-dismiss="modal" (click)="page == 1">
+            <i class="ki-duotone ki-cross fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+            </i>
+            Cancel
+          </button>}
+          @if(page == 2 || page == 3){ <button type="button" class="btn btn-light btn-outline border-gray-200 icon-btn" (click)="onBack()">
+            <i class="ki-duotone ki-arrow-left fs-2">
+              <span class="path1"></span>
+              <span class="path2"></span>
+                </i>
+            Back
+          </button>}
+          @if(page == 1 || page == 2){
+            <button type="button" class="btn btn-primary icon-btn" (click)="onNext()" [disabled]="(page == 1 && form.invalid) || (noPermission && page == 2)">
+              Next <i class="ki-duotone ki-arrow-right fs-2 pe-0">
+                <span class="path1"></span>
+                <span class="path2"></span>
+                  </i>
+            </button>
+          }
+          @if(page == 3){
+            <button type="button" class="btn btn-primary icon-btn" (click)="onSave()">
+              <i class="ki-duotone ki-check  fs-2"></i>
+              Save
+            </button>
+          }
+        </div>
+     
+    </div>
+  </div>
+</div>
+<ng-template #formError let-control="control" let-message="message" let-validation="validation">
+  <ng-container *ngIf="control.hasError(validation) && (control.dirty || control.touched)">
+    <div class="fv-plugins-message-container">
+      <span role="alert" class="error-message">
+        {{ message }}
+      </span>
+    </div>
+  </ng-container>
+</ng-template>
+
+
+
+<swal 
+  #selectStoreSwal 
+  [swalOptions]="swalOptions" 
+  title="Store Selection Required" 
+  text="Please select a store. A branch cannot be created without assigning it to a specific store." 
+  icon="warning"
+  [customClass]="{ 
+    popup: 'delete-modal', 
+    confirmButton: 'btn btn-primary', 
+    cancelButton: 'btn btn-light btn-outline border-gray-200' 
+  }"
+  [showCancelButton]="false"
+  confirmButtonText="OK">
+</swal>

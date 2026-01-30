@@ -1,0 +1,10 @@
+<div *ngIf="(loaderService.loading$ | async)" class="global-loader">
+    <!-- <img src="assets/loader.svg" alt="Loading..." /> -->
+    <div class="splash-screen" style="background: rgb(255 255 255 / 40%);">
+      <div class="spinner"></div>
+      <!-- <img src="./assets/media/logos/default-small.svg" alt="Metronic logo" />
+      <span>Loading ...</span> -->
+    </div>
+  </div>
+  
+<router-outlet></router-outlet>

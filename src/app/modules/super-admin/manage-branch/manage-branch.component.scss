@@ -1,0 +1,18 @@
+.form-row-sm {
+    .fv-row{
+        &.inline-form-group {
+            @media(max-width:575px){
+             flex-wrap: wrap !important;
+            }
+         }
+    }
+}
+@media(max-width:500px){
+    .fv-row .input-wrapper:has( .fv-plugins-message-container) {
+        margin-bottom: 12px;
+    }
+    
+    .fv-row .input-wrapper .fv-plugins-message-container {
+        bottom: -34px;
+    }
+}
